@@ -67,10 +67,18 @@
   #sidebar { width:268px; flex-shrink:0; background:var(--white); border-right:1px solid var(--border); overflow-y:auto; display:flex; flex-direction:column; z-index:500; }
   #sidebar::-webkit-scrollbar { width:4px; }
   #sidebar::-webkit-scrollbar-thumb { background:var(--border); }
-  .sidebar-section { padding:15px 16px 13px; border-bottom:1px solid var(--border); }
+  .sidebar-section { border-bottom:1px solid var(--border); }
   .sidebar-section:last-child { border-bottom:none; }
-  .sidebar-section h2 { font-family:var(--font-head); font-size:10px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:var(--muted); margin-bottom:12px; display:flex; align-items:center; gap:7px; }
-  .sidebar-section h2::before { content:''; display:inline-block; width:16px; height:2px; background:var(--yellow); flex-shrink:0; }
+  .sidebar-section h3 { font-family:var(--font-head); font-size:11px; font-weight:700; color:var(--blue-dark); margin-bottom:7px; }
+
+  /* Collapsible section headings: the whole row is the toggle button */
+  .section-toggle { display:flex; align-items:center; gap:7px; width:100%; min-height:42px; padding:0 16px; background:none; border:none; font-family:var(--font-head); font-size:11px; font-weight:700; letter-spacing:1px; text-transform:uppercase; text-align:left; color:var(--muted); cursor:pointer; }
+  .section-toggle::before { content:''; width:16px; height:2px; background:var(--yellow); flex-shrink:0; }
+  .section-toggle:hover { background:var(--surface); color:var(--blue-dark); }
+  .section-toggle:focus-visible { outline:3px solid var(--blue-mid); outline-offset:-3px; }
+  .section-chevron { width:12px; height:12px; margin-left:auto; flex-shrink:0; transition:transform .15s; }
+  .section-toggle[aria-expanded="true"] .section-chevron { transform:rotate(90deg); }
+  .section-body { padding:0 16px 14px; }
 
   /* Legend */
   .legend-item { display:flex; align-items:center; gap:10px; margin-bottom:8px; font-size:12px; color:var(--body); }
@@ -101,9 +109,9 @@
   .select-row select { font-family:var(--font-body); font-size:11px; padding:4px 6px; border:1px solid var(--border); border-radius:2px; background:var(--white); color:var(--body); cursor:pointer; }
   .select-row.disabled select { opacity:0.55; cursor:not-allowed; }
 
-  /* Zoom hint */
-  .zoom-hint { background:var(--blue-pale); border:1px solid var(--blue-light); border-left:3px solid var(--blue-mid); border-radius:3px; padding:8px 10px; font-size:11px; color:var(--blue-dark); line-height:1.45; }
-  .zoom-hint strong { font-weight:700; }
+  /* Sub-blocks inside the Filters section */
+  .filter-block + .filter-block { margin-top:13px; padding-top:12px; border-top:1px solid var(--border); }
+  #tract-search::placeholder { color:var(--muted); opacity:1; }
 
   /* Ward / tract filter buttons */
   .filter-btn-wrap { display:flex; flex-wrap:wrap; gap:5px; max-height:220px; overflow-y:auto; }
@@ -277,7 +285,7 @@
   }
 
   @media (prefers-reduced-motion:reduce) {
-    .drawer-chevron { transition:none; }
+    .drawer-chevron, .section-chevron { transition:none; }
   }
 
   /* ABOUT MODAL */
@@ -340,100 +348,132 @@
   <!-- SIDEBAR -->
   <section id="sidebar" aria-label="Filters and legend">
 
-    <!-- Legend (rendered per active view) -->
+    <!-- Map View -->
     <div class="sidebar-section">
-      <h2 id="legend-title">Risk Tiers</h2>
-      <div id="legend-body"></div>
-      <div class="choropleth-wrap">
-        <div class="choropleth-label" id="choro-title">Ward Choropleth</div>
-        <div class="choropleth-bar" id="choro-bar"></div>
-        <div class="choropleth-ends"><span id="choro-low">Low risk</span><span id="choro-high">High risk</span></div>
+      <h2><button class="section-toggle" type="button" aria-expanded="true" aria-controls="sidebar-map-view" data-section="map-view">Map View<svg class="section-chevron" viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M4.5 2.5 9 7l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></h2>
+      <div class="section-body" id="sidebar-map-view">
+        <div class="map-mode-badge">
+          <strong id="map-mode-label">Ward Choropleth</strong>
+          <span id="map-mode-desc">Zoom to 13+ for parcel layer</span>
+        </div>
+        <div class="select-row">
+          <label for="choro-level">Choropleth</label>
+          <select id="choro-level">
+            <option value="ward" selected>Ward</option>
+            <option value="tract">Census tract</option>
+            <option value="zip">ZIP code</option>
+            <option value="none">None</option>
+          </select>
+        </div>
       </div>
     </div>
 
-    <!-- Ward Summary -->
+    <!-- Filters -->
     <div class="sidebar-section">
-      <h2>Ward Summary</h2>
-      <div class="stat-grid">
-        <div class="stat-card">
-          <div class="val" id="val-total">—</div>
-          <div class="lbl">Parcels Scored</div>
+      <h2><button class="section-toggle" type="button" aria-expanded="true" aria-controls="sidebar-filters" data-section="filters">Filters<svg class="section-chevron" viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M4.5 2.5 9 7l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></h2>
+      <div class="section-body" id="sidebar-filters">
+        <div class="filter-block" role="group" aria-labelledby="filter-risk-title">
+          <h3 id="filter-risk-title">Risk Level</h3>
+          <button class="clear-btn" id="risk-clear">Show All Parcels</button>
+          <div id="risk-list" style="display:flex;flex-direction:column;gap:5px;"></div>
         </div>
-        <div class="stat-card accent-red">
-          <div class="val" id="val-flagged">—</div>
-          <div class="lbl">Flagged Parcels</div>
+        <div class="filter-block" role="group" aria-labelledby="filter-ward-title">
+          <h3 id="filter-ward-title">Ward</h3>
+          <button class="clear-btn" id="ward-clear">Show All Wards</button>
+          <div class="filter-btn-wrap" id="ward-list"></div>
         </div>
-        <div class="stat-card accent-yellow">
-          <div class="val" id="val-ovs">—</div>
-          <div class="lbl">Observed Vacancy</div>
+        <div class="filter-block" role="group" aria-labelledby="filter-tract-title">
+          <h3 id="filter-tract-title">Census Tract</h3>
+          <div style="display:flex;gap:6px;margin-bottom:6px;">
+            <input id="tract-search" type="text" placeholder="Search tract number..." aria-label="Search census tract number"
+              style="flex:1;padding:5px 8px;font-family:var(--font-body);font-size:11px;border:1px solid var(--border);border-radius:2px;color:var(--body);background:var(--white);outline:none;">
+            <button id="tract-clear" class="clear-btn" style="width:auto;margin:0;padding:4px 8px;white-space:nowrap;">Clear</button>
+          </div>
+          <div class="filter-btn-wrap" id="tract-list"></div>
         </div>
-        <div class="stat-card accent-green">
-          <div class="val" id="val-rate">—</div>
-          <div class="lbl">High-Risk Rate</div>
+      </div>
+    </div>
+
+    <!-- Legend (rendered per active view) -->
+    <div class="sidebar-section">
+      <h2><button class="section-toggle" type="button" aria-expanded="true" aria-controls="sidebar-legend" data-section="legend">Legend<svg class="section-chevron" viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M4.5 2.5 9 7l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></h2>
+      <div class="section-body" id="sidebar-legend">
+        <h3 id="legend-title">Risk Tiers</h3>
+        <div id="legend-body"></div>
+        <div class="choropleth-wrap">
+          <div class="choropleth-label" id="choro-title">Ward Choropleth</div>
+          <div class="choropleth-bar" id="choro-bar"></div>
+          <div class="choropleth-ends"><span id="choro-low">Low risk</span><span id="choro-high">High risk</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Summary -->
+    <div class="sidebar-section">
+      <h2><button class="section-toggle" type="button" aria-expanded="true" aria-controls="sidebar-summary" data-section="summary" data-default="desktop">Summary<svg class="section-chevron" viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M4.5 2.5 9 7l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></h2>
+      <div class="section-body" id="sidebar-summary">
+        <div class="stat-grid">
+          <div class="stat-card">
+            <div class="val" id="val-total">—</div>
+            <div class="lbl">Parcels Scored</div>
+          </div>
+          <div class="stat-card accent-red">
+            <div class="val" id="val-flagged">—</div>
+            <div class="lbl">Flagged Parcels</div>
+          </div>
+          <div class="stat-card accent-yellow">
+            <div class="val" id="val-ovs">—</div>
+            <div class="lbl">Observed Vacancy</div>
+          </div>
+          <div class="stat-card accent-green">
+            <div class="val" id="val-rate">—</div>
+            <div class="lbl">High-Risk Rate</div>
+          </div>
         </div>
       </div>
     </div>
 
     <!-- Top Wards Chart -->
     <div class="sidebar-section">
-      <h2>Top Wards by Flagged Count</h2>
-      <div id="tier-chart-wrap">
-        <canvas id="tier-chart"></canvas>
-      </div>
-    </div>
-
-    <!-- Map View -->
-    <div class="sidebar-section">
-      <h2>Map View</h2>
-      <div class="map-mode-badge">
-        <strong id="map-mode-label">Ward Choropleth</strong>
-        <span id="map-mode-desc">Zoom to 13+ for parcel layer</span>
-      </div>
-      <div class="select-row">
-        <label for="choro-level">Choropleth</label>
-        <select id="choro-level">
-          <option value="ward" selected>Ward</option>
-          <option value="tract">Census tract</option>
-          <option value="zip">ZIP code</option>
-          <option value="none">None</option>
-        </select>
-      </div>
-    </div>
-
-    <!-- Ward Filter -->
-    <div class="sidebar-section">
-      <h2>Filter by Ward</h2>
-      <button class="clear-btn" id="ward-clear">Show All Wards</button>
-      <div class="filter-btn-wrap" id="ward-list"></div>
-    </div>
-
-    <!-- Risk Level Filter -->
-    <div class="sidebar-section">
-      <h2>Filter by Risk Level</h2>
-      <button class="clear-btn" id="risk-clear">Show All Parcels</button>
-      <div id="risk-list" style="display:flex;flex-direction:column;gap:5px;"></div>
-    </div>
-
-    <!-- Census Tract Filter -->
-    <div class="sidebar-section">
-      <h2>Filter by Census Tract</h2>
-      <div style="display:flex;gap:6px;margin-bottom:6px;">
-        <input id="tract-search" type="text" placeholder="Search tract number..." aria-label="Search census tract number"
-          style="flex:1;padding:5px 8px;font-family:var(--font-body);font-size:11px;border:1px solid var(--border);border-radius:2px;color:var(--body);background:var(--white);outline:none;">
-        <button id="tract-clear" class="clear-btn" style="width:auto;margin:0;padding:4px 8px;white-space:nowrap;">Clear</button>
-      </div>
-      <div class="filter-btn-wrap" id="tract-list"></div>
-    </div>
-
-    <!-- Zoom Hint -->
-    <div class="sidebar-section">
-      <div class="zoom-hint">
-        <strong>Zoom tip &mdash;</strong>
-        Zoom in to level 13+ to reveal individual parcel risk colors. The ward choropleth fades as you zoom in.
+      <h2><button class="section-toggle" type="button" aria-expanded="true" aria-controls="sidebar-top-wards" data-section="top-wards" data-default="desktop">Top Wards<svg class="section-chevron" viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M4.5 2.5 9 7l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></h2>
+      <div class="section-body" id="sidebar-top-wards">
+        <h3>By flagged count</h3>
+        <div id="tier-chart-wrap">
+          <canvas id="tier-chart"></canvas>
+        </div>
       </div>
     </div>
 
   </section>
+
+  <!-- Sidebar sections: restore saved state and wire the toggles. Inline here,
+       ahead of the CDN scripts, so nothing flashes open and then collapses. -->
+  <script>
+  (() => {
+    const wide = window.matchMedia('(min-width: 1200px)').matches;
+    document.querySelectorAll('#sidebar .section-toggle').forEach(toggle => {
+      const body = document.getElementById(toggle.getAttribute('aria-controls'));
+      const key = 'ps360.sidebar.' + toggle.dataset.section;
+      const setOpen = open => {
+        toggle.setAttribute('aria-expanded', String(open));
+        body.hidden = !open;
+      };
+
+      // Only explicit toggles are saved, so untouched sections keep following
+      // the viewport default. Storage can throw when it is blocked.
+      let saved = null;
+      try { saved = localStorage.getItem(key); } catch (_) {}
+      if (saved === 'open' || saved === 'closed') setOpen(saved === 'open');
+      else setOpen(wide || toggle.dataset.default !== 'desktop');
+
+      toggle.addEventListener('click', () => {
+        const open = toggle.getAttribute('aria-expanded') !== 'true';
+        setOpen(open);
+        try { localStorage.setItem(key, open ? 'open' : 'closed'); } catch (_) {}
+      });
+    });
+  })();
+  </script>
 
   <!-- MAP -->
   <div id="map-container">
