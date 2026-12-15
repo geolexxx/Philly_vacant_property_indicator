@@ -19,7 +19,7 @@
  * For each width it saves a screenshot, checks that header and map controls do
  * not overlap or overflow, checks the map's share of the viewport height
  * (>= 60% at 390x844 with the drawer closed) and, under 900px, that the
- * "Filters & legend" drawer opens, closes on Escape and returns focus.
+ * "Map controls" drawer opens, closes on Escape and returns focus.
  * Exits with code 1 if any check fails.
  */
 'use strict';
@@ -85,26 +85,31 @@ function collectLayout() {
     items.push({ name, group, x: r.left, y: r.top, w: r.width, h: r.height,
       clipped: el.scrollWidth > el.clientWidth + 1 });
   };
-  add('brand', document.querySelector('.header-brand'), 'header');
-  add('badge', document.querySelector('.badge-experimental'), 'header');
-  add('about', document.getElementById('about-btn'), 'header');
-  add('overview', document.querySelector('.header-back'), 'header');
-  add('search-input', document.getElementById('search-input'), 'map');
-  add('search-btn', document.getElementById('search-btn'), 'map');
-  document.querySelectorAll('.view-tab').forEach((t, i) => add(`tab-${i + 1}`, t, 'map'));
-  add('info-badge', document.getElementById('map-info-badge'), 'map');
-  add('nav-ctrl', document.querySelector('.maplibregl-ctrl-bottom-left .maplibregl-ctrl'), 'map');
+  const mobile = innerWidth < 900;
+  const header = document.getElementById(mobile ? 'topbar' : 'nav');
+  const title = mobile ? document.getElementById('topbar-title') : null;
+  if (mobile) {
+    add('menu', document.getElementById('nav-open'), 'header');
+    add('title', title, 'header');
+    add('badge', header.querySelector('.badge-experimental'), 'header');
+  } else {
+    add('search', document.getElementById('search-btn'), 'header');
+    add('about', document.getElementById('about-btn'), 'header');
+    for (const id of ['map-layer','area-search','review-flags','compare-areas']) {
+      add(id, document.getElementById(id), 'sidebar');
+    }
+  }
+  add('legend', document.getElementById('map-legend'), 'map');
+  add('nav-ctrl', document.querySelector('.maplibregl-ctrl-top-right .maplibregl-ctrl'), 'map');
   add('attribution', document.querySelector('.maplibregl-ctrl-attrib'), 'map');
   add('drawer-toggle', document.getElementById('drawer-toggle'), 'app');
-  const header = document.getElementById('header');
-  const title = document.querySelector('.header-brand-label .brand-title');
   const mapBox = document.getElementById('map-container').getBoundingClientRect();
   return {
     items,
     vw: innerWidth,
     vh: innerHeight,
     pageOverflow: document.documentElement.scrollWidth > innerWidth,
-    headerOverflow: header.scrollWidth > header.clientWidth + 1 ||
+    headerOverflow: (!header.classList.contains('rail') && header.scrollWidth > header.clientWidth + 1) ||
       Boolean(title && title.scrollWidth > title.clientWidth + 1),
     headerHeight: header.getBoundingClientRect().height,
     map: { x: mapBox.left, y: mapBox.top, w: mapBox.width, h: mapBox.height }
@@ -128,7 +133,7 @@ function checkLayout(layout) {
   }
   if (layout.pageOverflow) problems.push('page scrolls horizontally');
   if (layout.headerOverflow) problems.push('header content overflows or is truncated');
-  if (vw <= 900 && map.w < vw - 0.5) problems.push(`map is ${Math.round(map.w)}px wide, not the full width`);
+  if (vw < 900 && map.w < vw - 0.5) problems.push(`map is ${Math.round(map.w)}px wide, not the full width`);
   return problems;
 }
 
@@ -170,9 +175,31 @@ async function checkDrawer(page, problems) {
   };
 }
 
+// Integration check using the same counts the current local data reports.
+async function checkReview(page) {
+  const assert = require('node:assert/strict');
+  const wards = require('../docs/ward_stats.json');
+  const ward = wards.find(w => w.ward === 40);
+  const search = page.locator('#area-search');
+  await search.fill(String(ward.ward));
+  await search.press('Enter');
+  assert.equal(await page.locator('#scope-name').innerText(), 'Ward 40');
+  assert.equal(await page.locator('#val-total').innerText(), ward.total.toLocaleString('en-US'));
+  await page.click('#review-flags');
+  await page.check('#no-signal');
+  await page.getByText(`Showing ${ward.underreported} of ${ward.flagged} flagged parcels.`, { exact:true }).first().waitFor({timeout:10000});
+  await page.click('#back-to-areas');
+  await page.click('#area-reset');
+  await page.click('#compare-areas');
+  assert.equal(await page.locator('#area-ranking .rank-row').count(), 10);
+  await page.click('#compare-areas');
+  assert.equal(await page.locator('#scope-name').innerText(), 'Philadelphia');
+}
+
 async function openStreetView(page, problems) {
+  await page.keyboard.press(process.platform === 'darwin' ? 'Meta+k' : 'Control+k');
   await page.fill('#search-input', SEARCH_QUERY);
-  await page.click('#search-btn');
+  await page.press('#search-input', 'Enter');
   const first = page.locator('#search-results .sri .sri-parcel').first();
   await first.waitFor({ timeout: 20000 });
   await first.click();
@@ -192,7 +219,6 @@ async function openStreetView(page, problems) {
       panel: rect(panel) || { x: 0, y: 0, w: 0, h: 0 },
       map: rect(document.getElementById('map-container')),
       toggle: rect(document.getElementById('drawer-toggle')),
-      toolbar: rect(document.getElementById('map-toolbar')),
       popup: rect(document.querySelector('.maplibregl-popup')),
       focus: document.activeElement && document.activeElement.id,
       vw: innerWidth, vh: innerHeight
@@ -205,7 +231,6 @@ async function openStreetView(page, problems) {
   if (state.toggle && overlaps(state.panel, state.toggle)) problems.push('Street View panel covers the drawer toggle');
   if (state.panel.x + state.panel.w > state.vw + 0.5 || state.panel.y + state.panel.h > state.vh + 0.5) problems.push('Street View panel overflows the viewport');
   if (state.focus !== 'streetview-close') problems.push('focus did not move to the Street View close button');
-  if (state.popup && state.toolbar && overlaps(state.popup, state.toolbar)) problems.push('popup is hidden under the toolbar');
   return async () => {
     await page.keyboard.press('Escape');
     await page.waitForTimeout(300);
@@ -240,13 +265,17 @@ async function openStreetView(page, problems) {
     const name = `dashboard-${width}x${height}`;
     await page.screenshot({ path: path.join(args.out, `${name}.png`) });
 
-    if (width <= 900) {
+    if (width < 900) {
       const closeDrawer = await checkDrawer(page, problems);
       if (closeDrawer) {
         await page.waitForTimeout(400);
         await page.screenshot({ path: path.join(args.out, `${name}-drawer.png`) });
         await closeDrawer();
       }
+    }
+    if (width === 1280) {
+      try { await checkReview(page); }
+      catch (err) { problems.push('Parcel review failed: ' + err.message.split('\n')[0]); }
     }
     if (args.streetview) {
       try {

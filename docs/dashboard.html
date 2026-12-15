@@ -8,7 +8,6 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet">
   <link href="https://unpkg.com/maplibre-gl@3.6.2/dist/maplibre-gl.css" rel="stylesheet">
-  <!-- head 里 -->
   <script src="https://unpkg.com/maplibre-gl@3.6.2/dist/maplibre-gl.js"></script>
   <script src="https://unpkg.com/pmtiles@3.2.0/dist/pmtiles.js"></script>
 
@@ -31,149 +30,23 @@
     --white:       #fff;
     --font-head:   'Montserrat', sans-serif;
     --font-body:   'Open Sans', sans-serif;
-    --header-h:    56px;
   }
 
   html, body { height:100%; font-family:var(--font-body); font-size:14px; line-height:1.5; color:var(--body); background:var(--surface); -webkit-font-smoothing:antialiased; overflow:hidden; }
   a { color:var(--blue-mid); text-decoration:underline; }
   a:hover { color:var(--blue-dark); }
 
-  /* HEADER */
-  #header { background:var(--blue-dark); color:var(--white); height:var(--header-h); display:flex; align-items:center; justify-content:space-between; gap:12px; padding:0 20px 0 16px; flex-shrink:0; box-shadow:0 2px 8px rgba(0,0,0,.32); z-index:1000; position:relative; }
-  .header-brand { display:flex; align-items:center; gap:14px; text-decoration:none; min-width:0; }
-  .header-brand::before { content:''; display:block; width:3px; height:32px; background:var(--yellow); border-radius:2px; flex-shrink:0; }
-  .header-logo { height:36px; width:auto; object-fit:contain; flex-shrink:0; }
-  .header-brand-label { font-family:var(--font-head); font-weight:700; font-size:14px; color:var(--white); letter-spacing:-0.1px; line-height:1.2; min-width:0; }
-  .header-brand-label > span, .header-brand-label > h1 { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .header-brand-label .brand-title { font:inherit; }
-  .header-brand-label .brand-sub { font-size:10px; font-weight:600; color:var(--muted-on-dark); letter-spacing:0.4px; text-transform:uppercase; margin-top:1px; }
-  .header-right { display:flex; align-items:center; gap:10px; flex-shrink:0; }
   .badge-experimental { background:var(--yellow); color:#1a1a1a; font-family:var(--font-head); font-size:10px; font-weight:700; padding:3px 9px; border-radius:2px; letter-spacing:0.5px; text-transform:uppercase; white-space:nowrap; }
-  #about-btn { display:inline-flex; align-items:center; justify-content:center; font-family:var(--font-body); font-size:12px; font-weight:600; background:transparent; border:1.5px solid rgba(255,255,255,.5); color:var(--white); border-radius:2px; padding:5px 14px; cursor:pointer; text-transform:uppercase; letter-spacing:0.4px; white-space:nowrap; transition:background .15s,border-color .15s; }
-  #about-btn:hover { background:rgba(255,255,255,.12); border-color:var(--white); }
-  .about-icon { display:none; width:16px; height:16px; }
-  .header-back { font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:0.4px; color:var(--muted-on-dark); text-decoration:none; display:flex; align-items:center; gap:5px; white-space:nowrap; transition:color .15s; }
-  .header-back:hover { color:var(--yellow); }
-  .header-back::before { content:'←'; content:'←' / ''; font-size:13px; }
-  #about-btn:focus-visible, .header-back:focus-visible { outline:3px solid var(--yellow); outline-offset:2px; }
 
-  /* LAYOUT */
-  #app { display:flex; height:calc(100vh - var(--header-h)); height:calc(100dvh - var(--header-h)); overflow:hidden; }
+  /* LAYOUT: the map page. Navigation and the other pages are in app-shell.css. */
+  #app { display:flex; flex:1 1 auto; min-height:0; overflow:hidden; }
 
-  /* "Filters & legend" drawer toggle: only shown under 900px */
-  #drawer-toggle { display:none; }
-
-  /* SIDEBAR */
-  #sidebar { width:268px; flex-shrink:0; background:var(--white); border-right:1px solid var(--border); overflow-y:auto; display:flex; flex-direction:column; z-index:500; }
-  #sidebar::-webkit-scrollbar { width:4px; }
-  #sidebar::-webkit-scrollbar-thumb { background:var(--border); }
-  .sidebar-section { border-bottom:1px solid var(--border); }
-  .sidebar-section:last-child { border-bottom:none; }
-  .sidebar-section h3 { font-family:var(--font-head); font-size:11px; font-weight:700; color:var(--blue-dark); margin-bottom:7px; }
-
-  /* Collapsible section headings: the whole row is the toggle button */
-  .section-toggle { display:flex; align-items:center; gap:7px; width:100%; min-height:42px; padding:0 16px; background:none; border:none; font-family:var(--font-head); font-size:11px; font-weight:700; letter-spacing:1px; text-transform:uppercase; text-align:left; color:var(--muted); cursor:pointer; }
-  .section-toggle::before { content:''; width:16px; height:2px; background:var(--yellow); flex-shrink:0; }
-  .section-toggle:hover { background:var(--surface); color:var(--blue-dark); }
-  .section-toggle:focus-visible { outline:3px solid var(--blue-mid); outline-offset:-3px; }
-  .section-chevron { width:12px; height:12px; margin-left:auto; flex-shrink:0; transition:transform .15s; }
-  .section-toggle[aria-expanded="true"] .section-chevron { transform:rotate(90deg); }
-  .section-body { padding:0 16px 14px; }
-
-  /* Legend */
-  .legend-item { display:flex; align-items:center; gap:10px; margin-bottom:8px; font-size:12px; color:var(--body); }
-  .legend-swatch { width:12px; height:12px; border-radius:2px; flex-shrink:0; }
-  .legend-item-label { font-weight:600; font-size:12px; }
-  .legend-item-sub { font-size:10px; color:var(--muted); }
-  .choropleth-wrap { margin-top:12px; padding-top:11px; border-top:1px solid var(--border); }
-  .choropleth-label { font-size:10px; font-weight:600; text-transform:uppercase; letter-spacing:0.4px; color:var(--muted); margin-bottom:5px; }
-  .choropleth-bar { height:9px; background:linear-gradient(to right,#ffffb2,#fecc5c,#fd8d3c,#e31a1c,#800026); border-radius:2px; margin-bottom:3px; }
-  .choropleth-ends { display:flex; justify-content:space-between; font-size:10px; color:var(--muted); }
-
-  /* Stat cards */
-  .stat-grid { display:grid; grid-template-columns:1fr 1fr; gap:7px; }
-  .stat-card { background:var(--surface); border:1px solid var(--border); border-left:3px solid var(--blue-mid); border-radius:3px; padding:8px 10px; }
-  .stat-card.accent-yellow { border-left-color:var(--yellow); }
-  .stat-card.accent-red    { border-left-color:var(--red); }
-  .stat-card.accent-green  { border-left-color:var(--green); }
-  .stat-card .val { font-family:var(--font-head); font-size:18px; font-weight:800; color:var(--blue-dark); line-height:1; letter-spacing:-0.5px; }
-  .stat-card .lbl { font-size:10px; color:var(--muted); margin-top:3px; text-transform:uppercase; letter-spacing:0.3px; font-weight:600; }
-  #tier-chart-wrap { position:relative; height:116px; }
-
-  /* Map mode badge */
-  .map-mode-badge { background:var(--surface); border:1px solid var(--border); border-left:3px solid var(--yellow); border-radius:3px; padding:7px 10px; }
-  .map-mode-badge strong { display:block; font-family:var(--font-head); font-size:11px; font-weight:700; color:var(--blue-dark); margin-bottom:1px; }
-  .map-mode-badge span { color:var(--muted); font-size:10px; }
-  .select-row { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:9px; font-size:11px; color:var(--body); }
-  .select-row label { font-weight:600; text-transform:uppercase; letter-spacing:0.4px; font-size:10px; color:var(--muted); }
-  .select-row select { font-family:var(--font-body); font-size:11px; padding:4px 6px; border:1px solid var(--border); border-radius:2px; background:var(--white); color:var(--body); cursor:pointer; }
-  .select-row.disabled select { opacity:0.55; cursor:not-allowed; }
-
-  /* Sub-blocks inside the Filters section */
-  .filter-block + .filter-block { margin-top:13px; padding-top:12px; border-top:1px solid var(--border); }
-  #tract-search::placeholder { color:var(--muted); opacity:1; }
-
-  /* Ward / tract filter buttons */
-  .filter-btn-wrap { display:flex; flex-wrap:wrap; gap:5px; max-height:220px; overflow-y:auto; }
-  .filter-btn-wrap::-webkit-scrollbar { width:3px; }
-  .filter-btn-wrap::-webkit-scrollbar-thumb { background:var(--border); }
-  .wd-btn {
-    font-family:var(--font-head); font-size:10px; font-weight:700;
-    padding:3px 8px; border-radius:2px;
-    border:1px solid var(--border); background:var(--surface);
-    color:var(--body); cursor:pointer; transition:all .12s;
-  }
-  .wd-btn:hover { border-color:var(--blue-dark); color:var(--blue-dark); }
-  .wd-btn.active { background:var(--blue-dark); color:var(--white); border-color:var(--blue-dark); }
-  .clear-btn {
-    font-family:var(--font-head); font-size:10px; font-weight:700;
-    text-transform:uppercase; letter-spacing:0.4px;
-    background:var(--surface); border:1px solid var(--border);
-    border-radius:2px; padding:4px 10px; cursor:pointer;
-    color:var(--muted); width:100%; margin-bottom:8px;
-  }
-  .clear-btn:hover { background:var(--border); color:var(--body); }
-
-  /* MAP */
-  #map-container { flex:1; position:relative; overflow:hidden; }
+  #app { position:relative; }
+  #map-container { flex:1; min-width:0; min-height:0; position:relative; overflow:hidden; }
   #map { width:100%; height:100%; }
-  #map-info-badge { position:absolute; bottom:40px; right:14px; background:rgba(255,255,255,.95); border:1px solid var(--border); border-left:3px solid var(--yellow); border-radius:3px; padding:7px 11px; font-size:11px; color:var(--muted); z-index:900; pointer-events:none; max-width:210px; line-height:1.4; }
-  #map-info-badge strong { font-family:var(--font-head); font-size:11px; font-weight:700; color:var(--blue-dark); display:block; margin-bottom:1px; }
 
-  /* Map toolbar: search first, then the view tabs. One flex row that wraps
-     instead of overlapping; the container query below switches to a compact
-     layout whenever the map itself is narrow (phones, or Street View open). */
-  #map-toolbar { position:absolute; top:14px; left:14px; right:14px; z-index:900; display:flex; flex-wrap:wrap; align-items:stretch; gap:8px; pointer-events:none; container:map-toolbar / inline-size; }
-  #map-toolbar > * { pointer-events:auto; }
-
-  /* View tabs */
-  #view-tabs { position:relative; z-index:1; flex:0 0 auto; display:flex; background:var(--white); border:1px solid var(--border); border-radius:3px; box-shadow:0 2px 8px rgba(0,0,0,.12); overflow:hidden; }
-  .view-tab { font-family:var(--font-head); font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.4px; padding:8px 14px; border:none; background:var(--white); color:var(--muted); cursor:pointer; border-right:1px solid var(--border); white-space:nowrap; transition:background .12s,color .12s; }
-  .view-tab:last-child { border-right:none; }
-  .view-tab:hover { color:var(--blue-dark); background:var(--surface); }
-  .view-tab.active { background:var(--blue-dark); color:var(--white); }
-  .view-tab:focus-visible { outline:3px solid var(--yellow); outline-offset:-3px; }
-
-  /* Search box */
-  #search-box { position:relative; z-index:2; flex:1 1 240px; max-width:360px; min-width:0; display:flex; gap:6px; }
-  #search-input { flex:1 1 auto; width:100%; min-width:0; padding:8px 12px; border:1px solid var(--border); border-left:3px solid var(--yellow); border-radius:3px; font-family:var(--font-body); font-size:12px; color:var(--body); background:var(--white); box-shadow:0 2px 8px rgba(0,0,0,.12); outline:none; }
-  #search-input:focus-visible { border-color:var(--blue-mid); border-left-color:var(--yellow); box-shadow:0 0 0 2px var(--blue-light), 0 2px 8px rgba(0,0,0,.12); }
-  #search-btn { flex:0 0 auto; padding:8px 14px; background:var(--blue-dark); color:var(--white); border:none; border-radius:3px; font-family:var(--font-head); font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.4px; cursor:pointer; box-shadow:0 2px 8px rgba(0,0,0,.12); }
-  #search-btn:hover { background:var(--blue-mid); }
-  #search-btn:focus-visible { outline:3px solid var(--yellow); outline-offset:2px; }
-
-  @container map-toolbar (max-width:700px) {
-    #search-box { flex-basis:100%; max-width:none; }
-    #view-tabs { flex-basis:100%; display:grid; grid-template-columns:1fr 1fr; }
-    .view-tab { padding:8px 6px; white-space:normal; line-height:1.25; border-bottom:1px solid var(--border); }
-    .view-tab:nth-child(2n) { border-right:none; }
-    .view-tab:nth-last-child(-n+2) { border-bottom:none; }
-  }
-
-  /* Search results dropdown (anchored under the search box). #search-results
-     is the combobox's listbox; #search-empty shows when nothing matches. */
-  #search-results, #search-empty { position:absolute; top:calc(100% + 4px); left:0; right:0; max-height:min(420px, 60vh); overflow-y:auto; background:var(--white); border:1px solid var(--border); border-top:none; border-radius:0 0 3px 3px; z-index:901; box-shadow:0 4px 12px rgba(0,0,0,.1); }
-  #search-results[hidden], #search-empty[hidden] { display:none; }
+  /* Search results: #search-results is the combobox's listbox; #search-empty
+     shows when nothing matches. Positioned in app-shell.css. */
   .sri { padding:8px 12px; cursor:pointer; border-bottom:1px solid var(--border); font-size:12px; }
   .sri:hover { background:var(--surface); }
   .sri[aria-selected="true"] { background:var(--blue-pale); box-shadow:inset 3px 0 0 var(--blue-mid); }
@@ -216,7 +89,6 @@
   .popup-streetview-btn:hover { background:var(--blue-mid); }
   #streetview-panel { width:clamp(340px,36vw,520px); flex-shrink:0; min-height:0; background:var(--white); border-left:1px solid var(--border); display:flex; flex-direction:column; }
   #streetview-panel[hidden], #streetview-frame[hidden], #streetview-message[hidden] { display:none; }
-  #app.streetview-open #map-info-badge { display:none; } /* map is narrow; sidebar has the same info */
   .streetview-head { padding:16px; background:var(--blue-dark); color:var(--white); border-bottom:3px solid var(--yellow); display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
   .streetview-head h2 { font:700 14px var(--font-head); }
   #streetview-address { font-size:12px; margin-top:6px; }
@@ -233,59 +105,12 @@
   .streetview-foot a { font-weight:600; }
   .popup-streetview-btn:focus-visible, #streetview-close:focus-visible { outline:3px solid var(--yellow); outline-offset:2px; }
 
-  /* RESPONSIVE: under 900px the app is one column. The map fills the space
-     above a "Filters & legend" bar; the sidebar opens below that bar as a
-     bottom sheet. Street View takes the same slot above the bar, so the two
-     never stack (opening one closes the other in JS). */
-  @media (max-width:900px) {
+  @media (max-width:899px) {
     #app { flex-direction:column; }
-    #map-container { order:1; flex:1 1 auto; }
-    #map-info-badge { display:none; }
-    #streetview-panel { order:2; width:auto; flex:0 0 55%; border-left:none; border-top:1px solid var(--border); overflow-y:auto; }
+    #streetview-panel { width:auto; flex:0 0 55%; border-left:none; border-top:1px solid var(--border); overflow-y:auto; }
     .streetview-head { padding:12px 16px; }
     .streetview-viewport, #streetview-frame { min-height:160px; }
-    /* The short map can't fit the popup; the panel repeats its summary. The
-       popup comes back (and takes focus) when Street View closes. */
     #app.streetview-open .maplibregl-popup { display:none; }
-    #drawer-toggle { order:3; flex:0 0 auto; display:flex; align-items:center; gap:10px; width:100%; min-height:44px; padding:0 16px; background:var(--white); border:none; border-top:1px solid var(--border); box-shadow:0 -2px 8px rgba(0,0,0,.08); color:var(--blue-dark); font-family:var(--font-head); font-size:11px; font-weight:700; letter-spacing:0.8px; text-transform:uppercase; cursor:pointer; position:relative; z-index:2; }
-    #drawer-toggle::before { content:''; width:16px; height:2px; background:var(--yellow); flex-shrink:0; }
-    #drawer-toggle:hover { background:var(--surface); }
-    #drawer-toggle:focus-visible { outline:3px solid var(--yellow); outline-offset:-3px; }
-    .drawer-chevron { width:14px; height:14px; margin-left:auto; flex-shrink:0; transition:transform .15s; }
-    #drawer-toggle[aria-expanded="true"] .drawer-chevron { transform:rotate(180deg); }
-    #sidebar { order:4; width:auto; flex:0 0 min(50%, 460px); border-right:none; }
-    #app:not(.drawer-open) #sidebar { display:none; }
-  }
-
-  /* Header: About and Overview become icon buttons (text kept for screen
-     readers) once the full labels no longer fit beside the title */
-  @media (max-width:760px) {
-    #about-btn, .header-back { position:relative; width:32px; height:32px; padding:0; justify-content:center; }
-    .about-icon { display:block; }
-    .header-back::before { font-size:17px; }
-    .about-label, .back-label { position:absolute; width:1px; height:1px; margin:-1px; padding:0; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0; }
-  }
-
-  /* Compact header for phones */
-  @media (max-width:600px) {
-    :root { --header-h:48px; }
-    #header { padding:0 10px; gap:8px; }
-    .header-brand { gap:6px; }
-    .header-brand::before { height:24px; }
-    .header-logo { height:24px; }
-    .header-brand-label { font-size:13px; }
-    .header-brand-label .brand-sub { display:none; }
-    .header-brand-label .brand-long { position:absolute; width:1px; height:1px; margin:-1px; padding:0; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0; } /* still part of the h1 */
-    .header-right { gap:6px; }
-    .badge-experimental { font-size:9px; padding:2px 5px; letter-spacing:0.2px; }
-    #app.streetview-open #view-tabs { display:none; } /* keep the short map visible */
-  }
-  @media (max-width:359px) {
-    .header-logo { display:none; }
-  }
-
-  @media (prefers-reduced-motion:reduce) {
-    .drawer-chevron, .section-chevron { transition:none; }
   }
 
   /* ABOUT MODAL */
@@ -315,195 +140,195 @@
   .btn-close-modal:hover { background:var(--blue-mid); }
   .btn-close-modal:focus-visible { outline:3px solid var(--blue-mid); outline-offset:2px; }
   </style>
+  <link rel="stylesheet" href="app-shell.css">
+  <link rel="stylesheet" href="map-controls.css">
 </head>
 <body>
 
-<!-- HEADER -->
-<header id="header">
-  <a class="header-brand" href="Vacancy Risk Landing Page.html" style="text-decoration:none;">
-    <img class="header-logo" src="assets/logo2-white.png" alt="VPI">
-    <div class="header-brand-label">
-      <h1 class="brand-title">Vacancy Risk<span class="brand-long"> Dashboard</span></h1>
-      <span class="brand-sub">Philly Stat 360 · Predictive Model</span>
-    </div>
-  </a>
-  <div class="header-right">
-    <span class="badge-experimental">Experimental</span>
-    <button id="about-btn" type="button">
-      <svg class="about-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="3.6" r="1.4" fill="currentColor"/><path d="M8 7v6.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-      <span class="about-label">About This Tool</span>
-    </button>
-    <a href="Vacancy Risk Landing Page.html" class="header-back"><span class="back-label">Overview</span></a>
+<!-- Lucide icons (ISC licence), used through <use href="#i-name"> -->
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-bookmark-check" viewBox="0 0 24 24"><path d="M17 3a2 2 0 0 1 2 2v15a1 1 0 0 1-1.496.868l-4.512-2.578a2 2 0 0 0-1.984 0l-4.512 2.578A1 1 0 0 1 5 20V5a2 2 0 0 1 2-2z" /> <path d="m9 10 2 2 4-4" /></symbol>
+  <symbol id="i-bookmark-plus" viewBox="0 0 24 24"><path d="M12 7v6" /> <path d="M15 10H9" /> <path d="M17 3a2 2 0 0 1 2 2v15a1 1 0 0 1-1.496.868l-4.512-2.578a2 2 0 0 0-1.984 0l-4.512 2.578A1 1 0 0 1 5 20V5a2 2 0 0 1 2-2z" /></symbol>
+  <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M17 3a2 2 0 0 1 2 2v15a1 1 0 0 1-1.496.868l-4.512-2.578a2 2 0 0 0-1.984 0l-4.512 2.578A1 1 0 0 1 5 20V5a2 2 0 0 1 2-2z" /></symbol>
+  <symbol id="i-chart-bar-big" viewBox="0 0 24 24"><path d="M3 3v16a2 2 0 0 0 2 2h16" /> <rect x="7" y="13" width="9" height="4" rx="1" /> <rect x="7" y="5" width="12" height="4" rx="1" /></symbol>
+  <symbol id="i-circle-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <path d="M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5" /> <path d="M12 17h.01" /></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 15V3" /> <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /> <path d="m7 10 5 5 5-5" /></symbol>
+  <symbol id="i-external-link" viewBox="0 0 24 24"><path d="M15 3h6v6" /> <path d="M10 14 21 3" /> <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></symbol>
+  <symbol id="i-file-down" viewBox="0 0 24 24"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /> <path d="M14 2v5a1 1 0 0 0 1 1h5" /> <path d="M12 18v-6" /> <path d="m9 15 3 3 3-3" /></symbol>
+  <symbol id="i-flag" viewBox="0 0 24 24"><path d="M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528" /></symbol>
+  <symbol id="i-land-plot" viewBox="0 0 24 24"><path d="m12 8 6-3-6-3v10" /> <path d="m8 11.99-5.5 3.14a1 1 0 0 0 0 1.74l8.5 4.86a2 2 0 0 0 2 0l8.5-4.86a1 1 0 0 0 0-1.74L16 12" /> <path d="m6.49 12.85 11.02 6.3" /> <path d="M17.51 12.85 6.5 19.15" /></symbol>
+  <symbol id="i-layout-dashboard" viewBox="0 0 24 24"><rect width="7" height="9" x="3" y="3" rx="1" /> <rect width="7" height="5" x="14" y="3" rx="1" /> <rect width="7" height="9" x="14" y="12" rx="1" /> <rect width="7" height="5" x="3" y="16" rx="1" /></symbol>
+  <symbol id="i-map-pin" viewBox="0 0 24 24"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" /> <circle cx="12" cy="10" r="3" /></symbol>
+  <symbol id="i-map" viewBox="0 0 24 24"><path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z" /> <path d="M15 5.764v15" /> <path d="M9 3.236v15" /></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 5h16" /> <path d="M4 12h16" /> <path d="M4 19h16" /></symbol>
+  <symbol id="i-panel-left-close" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" /> <path d="M9 3v18" /> <path d="m16 15-3-3 3-3" /></symbol>
+  <symbol id="i-panel-left-open" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" /> <path d="M9 3v18" /> <path d="m14 9 3 3-3 3" /></symbol>
+  <symbol id="i-printer" viewBox="0 0 24 24"><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" /> <path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6" /> <rect x="6" y="14" width="12" height="8" rx="1" /></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34" /> <circle cx="11" cy="11" r="8" /></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915" /> <circle cx="12" cy="12" r="3" /></symbol>
+  <symbol id="i-trash-2" viewBox="0 0 24 24"><path d="M10 11v6" /> <path d="M14 11v6" /> <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" /> <path d="M3 6h18" /> <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18" /> <path d="m6 6 12 12" /></symbol>
+</svg>
+
+<!-- NAVIGATION: expanded, icon rail (desktop) or drawer (under 900px) -->
+<nav id="nav" class="no-anim" aria-label="Main">
+  <div class="nav-brand">
+    <a class="nav-logo" href="Vacancy Risk Landing Page.html" data-tip="Vacant Property Indicator home">
+      <img src="assets/logo-mark.png" alt="Vacant Property Indicator home" width="36" height="36">
+      <img class="nav-fade" src="assets/logo-wordmark.png" alt="" width="53" height="36">
+    </a>
+    <span class="badge-experimental nav-fade">Experimental</span>
+    <button class="nav-close" id="nav-close" type="button" aria-label="Close menu"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-x"></use></svg></button>
   </div>
+
+  <div class="nav-search">
+    <div id="search-box" role="search">
+      <button id="search-btn" type="button" aria-label="Search flagged parcels"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-search"></use></svg></button>
+      <input id="search-input" type="text" placeholder="Search flagged parcels" aria-label="Search flagged parcels by parcel number or address"
+        role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="search-results" autocomplete="off">
+      <kbd class="nav-kbd nav-fade" id="search-kbd" aria-hidden="true"></kbd>
+      <div id="search-results" role="listbox" aria-label="Matching flagged parcels" tabindex="-1" hidden></div>
+      <div id="search-empty" hidden>
+        <div class="sri-meta">No flagged parcels match. Search covers the flagged subset only.</div>
+      </div>
+      <p id="search-status" class="sr-only" role="status" aria-live="polite"></p>
+    </div>
+  </div>
+
+  <div class="nav-scroll">
+    <p class="nav-group" id="nav-group-explore"><span class="nav-rule"></span><span class="nav-fade">Explore</span></p>
+    <ul class="nav-list" aria-labelledby="nav-group-explore">
+      <li><a class="nav-item" href="#/overview" data-route="overview"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-layout-dashboard"></use></svg><span class="nav-label nav-fade">Overview</span></a></li>
+      <li><a class="nav-item" href="#/map" data-route="map"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-map"></use></svg><span class="nav-label nav-fade">Risk map</span></a></li>
+      <li><a class="nav-item" href="#/areas" data-route="areas"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-land-plot"></use></svg><span class="nav-label nav-fade">Areas</span></a></li>
+    </ul>
+    <p class="nav-group" id="nav-group-act"><span class="nav-rule"></span><span class="nav-fade">Act</span></p>
+    <ul class="nav-list" aria-labelledby="nav-group-act">
+      <li><a class="nav-item" href="#/flagged" data-route="flagged"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-flag"></use></svg><span class="nav-label nav-fade">Flagged parcels</span></a></li>
+      <li><a class="nav-item" href="#/watchlist" data-route="watchlist"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-bookmark"></use></svg><span class="nav-label nav-fade">Watchlist</span><span class="nav-badge nav-fade" id="watch-count" aria-hidden="true" hidden></span></a></li>
+      <li><a class="nav-item" href="#/reports" data-route="reports"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-file-down"></use></svg><span class="nav-label nav-fade">Reports and exports</span></a></li>
+    </ul>
+  </div>
+
+  <div class="nav-foot">
+    <button class="nav-item" id="about-btn" type="button"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-circle-help"></use></svg><span class="nav-label nav-fade">Help and about</span></button>
+    <a class="nav-item" href="#/settings" data-route="settings"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-settings"></use></svg><span class="nav-label nav-fade">Settings</span></a>
+    <button class="nav-item" id="nav-collapse" type="button" aria-controls="nav" aria-expanded="true"><svg class="ic" aria-hidden="true" focusable="false"><use id="nav-collapse-icon" href="#i-panel-left-close"></use></svg><span class="nav-label nav-fade" id="nav-collapse-label">Collapse</span><kbd class="nav-shortcut nav-fade" aria-hidden="true">[</kbd></button>
+  </div>
+</nav>
+<!-- Set the rail before first paint so the menu doesn't animate on load -->
+<script>
+(() => {
+  let saved = null;
+  try { saved = localStorage.getItem('ps360.nav'); } catch (_) {}
+  const desktop = !window.matchMedia('(max-width: 899px)').matches;
+  const rail = saved === 'rail' || (saved !== 'expanded' && !window.matchMedia('(min-width: 1440px)').matches);
+  if (desktop && rail) document.getElementById('nav').classList.add('rail');
+})();
+</script>
+<div id="nav-scrim"></div>
+<div id="nav-tip" aria-hidden="true"></div>
+
+<div id="shell">
+<!-- Under 900px: menu button and page title -->
+<header id="topbar">
+  <button id="nav-open" type="button" aria-label="Open menu" aria-controls="nav" aria-expanded="false"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-menu"></use></svg></button>
+  <span id="topbar-title">Risk map</span>
+  <span class="badge-experimental">Experimental</span>
 </header>
 
-<main id="app">
+<main id="content">
+<div id="app">
+  <h1 class="sr-only" id="map-title" tabindex="-1">Risk map</h1>
 
-  <!-- Under 900px this bar opens the sidebar as a bottom sheet -->
-  <button id="drawer-toggle" type="button" aria-expanded="false" aria-controls="sidebar">
-    <span>Filters &amp; legend</span>
-    <svg class="drawer-chevron" viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M2.5 9.5 7 5l4.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+
+  <button type="button" id="drawer-toggle" aria-expanded="false" aria-controls="sidebar">
+    <svg class="ic" aria-hidden="true"><use href="#i-layers"/></svg>
+    <span id="drawer-label">Map controls</span>
   </button>
-
-  <!-- SIDEBAR -->
-  <section id="sidebar" aria-label="Filters and legend">
-
-    <!-- Map View -->
-    <div class="sidebar-section">
-      <h2><button class="section-toggle" type="button" aria-expanded="true" aria-controls="sidebar-map-view" data-section="map-view">Map View<svg class="section-chevron" viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M4.5 2.5 9 7l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></h2>
-      <div class="section-body" id="sidebar-map-view">
-        <div class="map-mode-badge">
-          <strong id="map-mode-label">Ward Choropleth</strong>
-          <span id="map-mode-desc">Zoom to 13+ for parcel layer</span>
-        </div>
-        <div class="select-row">
-          <label for="choro-level">Choropleth</label>
-          <select id="choro-level">
-            <option value="ward" selected>Ward</option>
-            <option value="tract">Census tract</option>
-            <option value="zip">ZIP code</option>
-            <option value="none">None</option>
-          </select>
-        </div>
-      </div>
-    </div>
-
-    <!-- Filters -->
-    <div class="sidebar-section">
-      <h2><button class="section-toggle" type="button" aria-expanded="true" aria-controls="sidebar-filters" data-section="filters">Filters<svg class="section-chevron" viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M4.5 2.5 9 7l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></h2>
-      <div class="section-body" id="sidebar-filters">
-        <div class="filter-block" role="group" aria-labelledby="filter-risk-title">
-          <h3 id="filter-risk-title">Risk Level</h3>
-          <button class="clear-btn" id="risk-clear">Show All Parcels</button>
-          <div id="risk-list" style="display:flex;flex-direction:column;gap:5px;"></div>
-        </div>
-        <div class="filter-block" role="group" aria-labelledby="filter-ward-title">
-          <h3 id="filter-ward-title">Ward</h3>
-          <button class="clear-btn" id="ward-clear">Show All Wards</button>
-          <div class="filter-btn-wrap" id="ward-list"></div>
-        </div>
-        <div class="filter-block" role="group" aria-labelledby="filter-tract-title">
-          <h3 id="filter-tract-title">Census Tract</h3>
-          <div style="display:flex;gap:6px;margin-bottom:6px;">
-            <input id="tract-search" type="text" placeholder="Search tract number..." aria-label="Search census tract number"
-              style="flex:1;padding:5px 8px;font-family:var(--font-body);font-size:11px;border:1px solid var(--border);border-radius:2px;color:var(--body);background:var(--white);outline:none;">
-            <button id="tract-clear" class="clear-btn" style="width:auto;margin:0;padding:4px 8px;white-space:nowrap;">Clear</button>
-          </div>
-          <div class="filter-btn-wrap" id="tract-list"></div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Legend (rendered per active view) -->
-    <div class="sidebar-section">
-      <h2><button class="section-toggle" type="button" aria-expanded="true" aria-controls="sidebar-legend" data-section="legend">Legend<svg class="section-chevron" viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M4.5 2.5 9 7l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></h2>
-      <div class="section-body" id="sidebar-legend">
-        <h3 id="legend-title">Risk Tiers</h3>
-        <div id="legend-body"></div>
-        <div class="choropleth-wrap">
-          <div class="choropleth-label" id="choro-title">Ward Choropleth</div>
-          <div class="choropleth-bar" id="choro-bar"></div>
-          <div class="choropleth-ends"><span id="choro-low">Low risk</span><span id="choro-high">High risk</span></div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Summary -->
-    <div class="sidebar-section">
-      <h2><button class="section-toggle" type="button" aria-expanded="true" aria-controls="sidebar-summary" data-section="summary" data-default="desktop">Summary<svg class="section-chevron" viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M4.5 2.5 9 7l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></h2>
-      <div class="section-body" id="sidebar-summary">
-        <div class="stat-grid">
-          <div class="stat-card">
-            <div class="val" id="val-total">—</div>
-            <div class="lbl">Parcels Scored</div>
-          </div>
-          <div class="stat-card accent-red">
-            <div class="val" id="val-flagged">—</div>
-            <div class="lbl">Flagged Parcels</div>
-          </div>
-          <div class="stat-card accent-yellow">
-            <div class="val" id="val-ovs">—</div>
-            <div class="lbl">Observed Vacancy</div>
-          </div>
-          <div class="stat-card accent-green">
-            <div class="val" id="val-rate">—</div>
-            <div class="lbl">High-Risk Rate</div>
+  <aside id="sidebar" aria-label="Map controls">
+    <header class="panel-head">
+      <h2>Risk map</h2>
+      <button type="button" id="panel-close" aria-label="Close map controls" title="Close map controls">
+        <svg class="ic" aria-hidden="true"><use href="#i-panel-left-close"/></svg>
+      </button>
+    </header>
+    <div id="panel-scroll">
+      <section class="panel-section" aria-label="Map display">
+        <button type="button" id="back-to-areas" hidden>
+          <svg class="ic" aria-hidden="true"><use href="#i-back"/></svg>Back to area map
+        </button>
+        <div id="layer-field">
+          <label class="panel-label" for="map-layer">Map layer</label>
+          <div class="panel-input">
+            <svg class="ic" aria-hidden="true"><use href="#i-layers"/></svg>
+            <select id="map-layer">
+              <option value="risk">Predicted risk</option>
+              <option value="observed">Predicted vs observed</option>
+              <option value="underreported">Underreported vacancy</option>
+              <option value="heatmap">Flagged density</option>
+              <option value="none">No area shading</option>
+            </select>
+            <svg class="ic" aria-hidden="true"><use href="#i-down"/></svg>
           </div>
         </div>
-      </div>
-    </div>
-
-    <!-- Top Wards Chart -->
-    <div class="sidebar-section">
-      <h2><button class="section-toggle" type="button" aria-expanded="true" aria-controls="sidebar-top-wards" data-section="top-wards" data-default="desktop">Top Wards<svg class="section-chevron" viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M4.5 2.5 9 7l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></h2>
-      <div class="section-body" id="sidebar-top-wards">
-        <h3>By flagged count</h3>
-        <div id="tier-chart-wrap">
-          <canvas id="tier-chart"></canvas>
+        <div class="panel-label" id="group-label">Group by</div>
+        <div class="level-picker" role="group" aria-labelledby="group-label">
+          <button type="button" data-level="ward" aria-pressed="true">Ward</button>
+          <button type="button" data-level="tract" aria-pressed="false">Tract</button>
+          <button type="button" data-level="zip" aria-pressed="false">ZIP code</button>
         </div>
-      </div>
+        <div id="area-field">
+          <label class="panel-label" for="area-search" id="area-label">Find a ward</label>
+          <div class="panel-input">
+            <svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>
+            <input id="area-search" type="text" autocomplete="off" inputmode="numeric" role="combobox"
+              aria-autocomplete="list" aria-controls="area-options" aria-expanded="false" placeholder="Loading areas…">
+            <button type="button" id="area-clear" aria-label="Clear area" hidden><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
+          </div>
+          <div id="area-options" role="listbox" aria-labelledby="area-label" hidden></div>
+        </div>
+        <p id="area-status" role="status" hidden></p>
+        <fieldset id="parcel-filters" hidden>
+          <legend class="panel-label">Parcel filters</legend>
+          <label><input type="checkbox" id="top-only">Citywide top 1% only</label>
+          <label><input type="checkbox" id="no-signal">No recorded city signal</label>
+          <p id="parcel-count" role="status"></p>
+        </fieldset>
+      </section>
+      <section class="panel-section" aria-label="Area summary">
+        <div class="scope-heading">
+          <span id="scope-label">Area summary</span>
+          <button type="button" id="area-reset" hidden>Reset area</button>
+        </div>
+        <div aria-live="polite" aria-atomic="true">
+          <h3 id="scope-name">Philadelphia</h3>
+          <div class="area-stats">
+            <div><strong id="val-total">—</strong>Parcels scored</div>
+            <div><strong id="val-flagged">—</strong>Flagged parcels</div>
+          </div>
+        </div>
+        <div id="area-actions">
+          <button type="button" id="review-flags"><svg class="ic" aria-hidden="true"><use href="#i-flag"/></svg>Show flagged parcels</button>
+          <button type="button" id="compare-areas" aria-expanded="false" aria-controls="area-ranking">
+            <svg class="ic" aria-hidden="true"><use href="#i-chart-bar-big"/></svg><span>Compare wards</span>
+          </button>
+          <div id="area-ranking" hidden></div>
+        </div>
+      </section>
     </div>
+    <p class="panel-note"><svg class="ic" aria-hidden="true"><use href="#i-circle-help"/></svg>Predictions help prioritize review. They do not confirm vacancy.</p>
+  </aside>
 
-  </section>
-
-  <!-- Sidebar sections: restore saved state and wire the toggles. Inline here,
-       ahead of the CDN scripts, so nothing flashes open and then collapses. -->
-  <script>
-  (() => {
-    const wide = window.matchMedia('(min-width: 1200px)').matches;
-    document.querySelectorAll('#sidebar .section-toggle').forEach(toggle => {
-      const body = document.getElementById(toggle.getAttribute('aria-controls'));
-      const key = 'ps360.sidebar.' + toggle.dataset.section;
-      const setOpen = open => {
-        toggle.setAttribute('aria-expanded', String(open));
-        body.hidden = !open;
-      };
-
-      // Only explicit toggles are saved, so untouched sections keep following
-      // the viewport default. Storage can throw when it is blocked.
-      let saved = null;
-      try { saved = localStorage.getItem(key); } catch (_) {}
-      if (saved === 'open' || saved === 'closed') setOpen(saved === 'open');
-      else setOpen(wide || toggle.dataset.default !== 'desktop');
-
-      toggle.addEventListener('click', () => {
-        const open = toggle.getAttribute('aria-expanded') !== 'true';
-        setOpen(open);
-        try { localStorage.setItem(key, open ? 'open' : 'closed'); } catch (_) {}
-      });
-    });
-  })();
-  </script>
-
-  <!-- MAP -->
   <div id="map-container">
-    <!-- Toolbar comes before the map so it is reached first with Tab -->
-    <div id="map-toolbar">
-      <div id="search-box" role="search">
-        <input id="search-input" type="text" placeholder="Search parcel number or address..." aria-label="Search flagged parcels by parcel number or address"
-          role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="search-results" autocomplete="off">
-        <button id="search-btn" type="button">Search</button>
-        <div id="search-results" role="listbox" aria-label="Matching flagged parcels" tabindex="-1" hidden></div>
-        <div id="search-empty" hidden>
-          <div class="sri-meta">No flagged parcels match. Search covers the flagged subset only.</div>
-        </div>
-        <p id="search-status" class="sr-only" role="status" aria-live="polite"></p>
-      </div>
-
-      <div id="view-tabs" role="group" aria-label="Map view">
-        <button class="view-tab active" type="button" data-view="risk" aria-pressed="true">Predicted Risk</button>
-        <button class="view-tab" type="button" data-view="observed" aria-pressed="false">Predicted vs Observed</button>
-        <button class="view-tab" type="button" data-view="underreported" aria-pressed="false">Underreported Vacancy</button>
-        <button class="view-tab" type="button" data-view="heatmap" aria-pressed="false">Flagged Density</button>
-      </div>
-    </div>
-
     <div id="map"></div>
-
-    <div id="map-info-badge">
-      <strong id="map-mode-label2">Parcel Risk Layer</strong>
-      <span id="map-mode-desc2">Zoom &ge; 13 for parcel markers</span>
-    </div>
+    <details id="map-legend" open>
+      <summary><span id="legend-title"></span><svg class="ic" aria-hidden="true"><use href="#i-down"/></svg></summary>
+      <div id="legend-body"></div>
+    </details>
   </div>
   <section id="streetview-panel" aria-labelledby="streetview-title" hidden>
     <div class="streetview-head">
@@ -528,7 +353,12 @@
       <a id="streetview-google-link" target="_blank" rel="noopener noreferrer">Open in Google Maps &#8599;</a>
     </div>
   </section>
+</div>
+
+<!-- Every other page; built by app-shell.js -->
+<div id="pages" hidden></div>
 </main>
+</div>
 
 <!-- ABOUT MODAL -->
 <div class="modal-overlay" id="aboutModal" role="dialog" aria-modal="true" aria-labelledby="about-title">
@@ -542,7 +372,7 @@
     </div>
     <div class="modal-scroll" tabindex="0" role="region" aria-label="About this dashboard">
       <h3>What this shows</h3>
-      <p>An interactive map of predicted vacancy risk scores for residential parcels across Philadelphia. The ward choropleth shows average risk by ward; zoom to level 13+ for individual parcel risk colors.</p>
+      <p>An interactive map of predicted vacancy risk scores for residential parcels across Philadelphia. Choose a ward, census tract or ZIP code to explore an area. Zoom to level 13 for individual parcels, or select Show flagged parcels to review flagged locations at any zoom. The top 1% filter uses citywide score rank, not a probability threshold.</p>
       <h3>Model performance</h3>
       <div class="metric-row">
         <div class="metric-chip">AUC <strong>0.940</strong></div>
@@ -567,9 +397,6 @@
   </div>
 </div>
 
-<script src="https://unpkg.com/maplibre-gl@3.6.2/dist/maplibre-gl.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-
 <script src="streetview-config.js"></script>
 <script>
 'use strict';
@@ -588,14 +415,6 @@ protocol.add(p);
 
 // ── State ─────────────────────────────────────────────────────
 let map = null;
-let activeWard  = null;
-let activeTract = null;
-let activeRisk  = null;
-let mapView     = 'risk'; // 'risk' | 'observed' | 'underreported'
-let wardChart   = null;
-let allWardStats = {};
-let wardBoundsIndex = {};
-let tractIndex = {};
 let wardStatsPromise = null;
 let wardGeoPromise = null;
 let flaggedDataPromise = null;
@@ -642,10 +461,17 @@ function buildPopup(p) {
         <div class="ovs-item">Observed vacant (city signal): <b>${p.ovs == 1 ? 'Yes' : 'No'}</b></div>
       </div>
       <button class="popup-streetview-btn" type="button">View Street View</button>
+      ${savePopupButton(p)}
       <a class="popup-atlas-link" href="https://atlas.phila.gov/#/${p.parcel_number}" target="_blank" rel="noopener">
         View on Atlas Phila &#8599;
       </a>
     </div>`;
+}
+
+// Watchlist toggle; app-shell.js handles the click.
+function savePopupButton(p) {
+  const saved = !!window.AppShell?.isSaved(p.parcel_number);
+  return `<button class="popup-save-btn" type="button" aria-pressed="${saved}">${saved ? 'Saved to watchlist' : 'Save to watchlist'}</button>`;
 }
 
 // ── On-demand embedded Street View ──────────────────────────
@@ -663,12 +489,11 @@ function showParcelPopup(props, location) {
   if (!streetViewPanel.hidden) renderStreetView();
 }
 
-// Phones have little map height and a taller toolbar: pan just enough that
-// the popup sits between the toolbar and the bottom map controls.
+// Reserve space for the map controls when the panel is closed.
 function nudgePopupIntoView() {
   if (!map || !popup.isOpen()) return;
   const mapBox = map.getContainer().getBoundingClientRect();
-  const top = document.getElementById('map-toolbar').getBoundingClientRect().bottom + 8;
+  const top = mapBox.top + (drawerToggle.offsetWidth ? 64 : 8);
   const bottom = mapBox.bottom - 40;
   const box = popup.getElement().getBoundingClientRect();
   if (!box.height || box.height > bottom - top) return; // hidden, or can't fit
@@ -736,7 +561,7 @@ function renderStreetView() {
 // ── Responsive drawer (sidebar becomes a bottom sheet under 900px) ──
 const appEl = document.getElementById('app');
 const drawerToggle = document.getElementById('drawer-toggle');
-const drawerLayout = window.matchMedia('(max-width: 900px)');
+const drawerLayout = window.matchMedia('(max-width: 899px)');
 
 function setDrawerOpen(open) {
   appEl.classList.toggle('drawer-open', open);
@@ -745,11 +570,19 @@ function setDrawerOpen(open) {
 }
 
 drawerToggle.addEventListener('click', () => {
-  const open = !appEl.classList.contains('drawer-open');
-  // Street View and the drawer share the space under the map.
-  if (open && !streetViewPanel.hidden) closeStreetView({ restoreFocus: false });
-  setDrawerOpen(open);
+  if (!streetViewPanel.hidden) closeStreetView({ restoreFocus: false });
+  appEl.classList.remove('panel-closed');
+  if (drawerLayout.matches) setDrawerOpen(true);
+  map?.resize();
+  document.getElementById('panel-close').focus();
 });
+document.getElementById('panel-close').addEventListener('click', () => {
+  if (drawerLayout.matches) setDrawerOpen(false);
+  else appEl.classList.add('panel-closed');
+  map?.resize();
+  drawerToggle.focus();
+});
+drawerLayout.addEventListener('change', () => setDrawerOpen(false));
 
 // After the map shrinks for a panel, pan only if the parcel left the view.
 function keepSelectedParcelInView() {
@@ -766,6 +599,7 @@ document.getElementById('map-container').addEventListener('click', event => {
   if (appEl.classList.contains('drawer-open')) setDrawerOpen(false);
   streetViewPanel.hidden = false;
   appEl.classList.add('streetview-open');
+  window.AppShell?.onStreetView(true); // collapses the menu to its rail
   renderStreetView();
   if (map) {
     map.resize();
@@ -781,6 +615,7 @@ function closeStreetView({ restoreFocus = true } = {}) {
   streetViewFrame.removeAttribute('src');
   streetViewPanel.hidden = true;
   appEl.classList.remove('streetview-open');
+  window.AppShell?.onStreetView(false);
   if (map) map.resize();
   if (!restoreFocus) return;
   if (streetViewTrigger?.isConnected) streetViewTrigger.focus();
@@ -837,105 +672,6 @@ function getParcelPaint(view) {
   return { color: probColor, opacity: probOpacity };
 }
 
-// ── Ward choropleth color (view-aware) ────────────────────────
-const CHORO = ['#ffffb2','#fecc5c','#fd8d3c','#f03b20','#bd0026'];
-function choroColor(stat, view) {
-  const total = stat.total || 0;
-  let v;
-  if (view === 'observed') {
-    v = total ? (stat.observed_vacant || 0) / total : 0;
-  } else if (view === 'underreported') {
-    v = total ? (stat.underreported || 0) / total : 0;
-  } else {
-    v = stat.mean_prob || 0;
-  }
-  // Same five-bucket palette, calibrated per view's typical range.
-  const breaks = view === 'observed'
-    ? [0.005, 0.015, 0.03, 0.05]
-    : view === 'underreported'
-    ? [0.001, 0.003, 0.006, 0.012]
-    : [0.01, 0.03, 0.05, 0.08];
-  return v >= breaks[3] ? CHORO[4] : v >= breaks[2] ? CHORO[3] : v >= breaks[1] ? CHORO[2] : v >= breaks[0] ? CHORO[1] : CHORO[0];
-}
-
-// ── Legend rendering ──────────────────────────────────────────
-const LEGENDS = {
-  risk: {
-    title: 'Risk Tiers',
-    items: [
-      { sw: '#7f0000', label: 'Very High Risk', sub: 'Ensemble prob ≥ 80%' },
-      { sw: '#cc3000', label: 'High Risk',      sub: 'Ensemble prob 60–80%' },
-      { sw: '#f3c613', label: 'Medium Risk',    sub: 'Ensemble prob 40–60%' },
-      { sw: '#96c9ff', label: 'Low Risk',       sub: 'Ensemble prob 20–40%' },
-      { sw: '#daedfe', label: 'Very Low Risk',  sub: 'Ensemble prob < 20%', border: '#96c9ff' }
-    ],
-    choroMetric: 'mean predicted prob'
-  },
-  observed: {
-    title: 'Predicted vs Observed',
-    items: [
-      { sw: '#3a833c', label: 'Agreed Vacant',     sub: 'Model flag · city signal' },
-      { sw: '#cc3000', label: 'Underreported',     sub: 'Model flag · no city signal' },
-      { sw: '#2176d2', label: 'Model Missed',      sub: 'City signal · no model flag' },
-      { sw: '#cccccc', label: 'Agreed Not Vacant', sub: 'Faded — both negative' }
-    ],
-    choroMetric: 'observed vacancy rate'
-  },
-  underreported: {
-    title: 'Underreported Vacancy',
-    items: [
-      { sw: '#7f0000', label: 'Very High Risk', sub: 'Ensemble prob ≥ 80%' },
-      { sw: '#cc3000', label: 'High Risk',      sub: 'Ensemble prob 60–80%' },
-      { sw: '#f3c613', label: 'Medium Risk',    sub: 'Ensemble prob 40–60%' }
-    ],
-    note: 'Showing only flagged parcels with no city vacancy signal (ovs = 0).',
-    choroMetric: 'underreported rate'
-  },
-  heatmap: {
-    title: 'Flagged Density',
-    items: [
-      { sw: '#7f0000', label: 'Hot',  sub: 'Heavy flagged-parcel concentration' },
-      { sw: '#cc3000', label: 'Warm', sub: 'Moderate cluster' },
-      { sw: '#f3c613', label: 'Cool', sub: 'Light cluster' },
-      { sw: '#96c9ff', label: 'Cold', sub: 'Sparse / isolated' }
-    ],
-    note: 'Heatmap of all ~4.5K flagged parcels. Weighted by ensemble probability.',
-    choroMetric: null
-  }
-};
-
-function renderLegend(view) {
-  const cfg = LEGENDS[view] || LEGENDS.risk;
-  document.getElementById('legend-title').textContent = cfg.title;
-  const body = document.getElementById('legend-body');
-  body.innerHTML = '';
-  cfg.items.forEach(it => {
-    const row = document.createElement('div');
-    row.className = 'legend-item';
-    const sw = document.createElement('div');
-    sw.className = 'legend-swatch';
-    sw.style.background = it.sw;
-    if (it.border) sw.style.border = `1px solid ${it.border}`;
-    const txt = document.createElement('div');
-    txt.innerHTML = `<div class="legend-item-label">${it.label}</div><div class="legend-item-sub">${it.sub}</div>`;
-    row.appendChild(sw); row.appendChild(txt);
-    body.appendChild(row);
-  });
-  if (cfg.note) {
-    const n = document.createElement('div');
-    n.style.cssText = 'font-size:11px;color:var(--muted);margin-top:8px;line-height:1.4;font-style:italic;';
-    n.textContent = cfg.note;
-    body.appendChild(n);
-  }
-  // Choropleth subtitle reflects current aggregation level + view metric.
-  const choroOff = view === 'heatmap' || choroLevel === 'none' || !cfg.choroMetric;
-  const levelLabel = (AREA_CONFIG[choroLevel] && AREA_CONFIG[choroLevel].label) || '';
-  document.getElementById('choro-title').textContent =
-    choroOff ? 'Choropleth — off' : `${levelLabel} Choropleth — ${cfg.choroMetric}`;
-  document.getElementById('choro-low').textContent  = choroOff ? '—' : 'Low';
-  document.getElementById('choro-high').textContent = choroOff ? '—' : 'High';
-}
-
 // ── Bounds helpers ────────────────────────────────────────────
 function expandBounds(b, lng, lat) {
   if (!b.set) { b.minlng = lng; b.maxlng = lng; b.minlat = lat; b.maxlat = lat; b.set = true; return; }
@@ -958,36 +694,11 @@ function getWardStats() {
 }
 
 function getWardGeo() {
-  if (!wardGeoPromise) {
-    wardGeoPromise = fetch('ward_boundaries.geojson').then(r => r.json()).then(geo => {
-      geo.features.forEach(f => {
-        const wardNum = String(parseInt(f.properties.ward_num) || '');
-        if (!wardNum) return;
-        const b = {};
-        walkCoords(f.geometry.coordinates, b);
-        if (b.set) wardBoundsIndex[wardNum] = b;
-      });
-      return geo;
-    });
-  }
-  return wardGeoPromise;
+  return wardGeoPromise ??= fetch('ward_boundaries.geojson').then(r => r.json());
 }
 
 function getFlaggedData() {
-  if (!flaggedDataPromise) {
-    flaggedDataPromise = fetch('vacancy_predictions_flagged.geojson').then(r => r.json()).then(fc => {
-      fc.features.forEach(f => {
-        const t = f.properties.census_tract;
-        if (t == null) return;
-        const key = String(parseInt(t));
-        if (!tractIndex[key]) tractIndex[key] = { tract: key, flagged: 0, bounds: {} };
-        tractIndex[key].flagged++;
-        walkCoords(f.geometry.coordinates, tractIndex[key].bounds);
-      });
-      return fc;
-    });
-  }
-  return flaggedDataPromise;
+  return flaggedDataPromise ??= fetch('vacancy_predictions_flagged.geojson').then(r => r.json());
 }
 
 // ── Choropleth aggregation levels ─────────────────────────────
@@ -1022,7 +733,6 @@ function getAreaData(level) {
   const cfg = AREA_CONFIG[level];
   if (!cfg) return Promise.resolve(null);
   if (areaPromises[level]) return areaPromises[level];
-  // For ward, reuse the boundary fetch already wired for the ward filter.
   const boundariesP = level === 'ward' ? getWardGeo() : fetch(cfg.boundaryUrl).then(r => r.json());
   const statsP      = level === 'ward' ? getWardStats() : fetch(cfg.statsUrl).then(r => r.json());
   areaPromises[level] = Promise.all([boundariesP, statsP]).then(([boundaries, stats]) => {
@@ -1033,210 +743,6 @@ function getAreaData(level) {
   return areaPromises[level];
 }
 
-async function loadAreaChoro() {
-  if (!map || !map.getLayer('area-choro-fill')) return;
-  const isHeat = mapView === 'heatmap';
-  if (choroLevel === 'none' || isHeat) {
-    map.setLayoutProperty('area-choro-fill', 'visibility', 'none');
-    map.setLayoutProperty('area-choro-line', 'visibility', 'none');
-    return;
-  }
-  try {
-    const data = await getAreaData(choroLevel);
-    if (!data || choroLevel === 'none') return;
-    const features = data.boundaries.features.map(f => {
-      const k = data.cfg.boundaryKey(f.properties);
-      const stat = (k != null && data.statsBy[k]) || { total: 0, flagged: 0, mean_prob: 0, observed_vacant: 0, underreported: 0 };
-      return {
-        ...f,
-        properties: {
-          ...f.properties,
-          area_id: k,
-          area_label: data.cfg.label,
-          flagged: stat.flagged || 0,
-          total:   stat.total   || 0,
-          color:   choroColor(stat, mapView)
-        }
-      };
-    });
-    map.getSource('area-choro').setData({ type: 'FeatureCollection', features });
-    map.setLayoutProperty('area-choro-fill', 'visibility', 'visible');
-    map.setLayoutProperty('area-choro-line', 'visibility', 'visible');
-  } catch(e) { console.warn('Area choro failed:', e); }
-}
-
-// ── Summary ───────────────────────────────────────────────────
-async function loadSummary() {
-  try {
-    const stats = await getWardStats();
-    let total = 0, flagged = 0, observed = 0;
-    stats.forEach(w => {
-      total    += w.total    || 0;
-      flagged  += w.flagged  || 0;
-      observed += w.observed_vacant || 0;
-    });
-    document.getElementById('val-total').textContent   = (total/1000).toFixed(0) + 'K';
-    document.getElementById('val-flagged').textContent = flagged.toLocaleString();
-    document.getElementById('val-ovs').textContent     = (observed && total) ? (observed/total*100).toFixed(2)+'%' : 'N/A';
-    document.getElementById('val-rate').textContent    = total ? ((flagged/total)*100).toFixed(2)+'%' : 'N/A';
-  } catch(e) { console.warn('Summary failed:', e); }
-}
-
-function updateSummaryCards(total, flagged, ovs, label) {
-  document.getElementById('val-total').textContent = total >= 1000 ? (total/1000).toFixed(1)+'K' : total;
-  document.getElementById('val-flagged').textContent = flagged.toLocaleString();
-  document.getElementById('val-ovs').textContent = (ovs && ovs > 0 && total) ? (ovs/total*100).toFixed(1)+'%' : 'N/A';
-  document.getElementById('val-rate').textContent = total ? ((flagged/total)*100).toFixed(2)+'%' : 'N/A';
-}
-
-// ── Ward filter ───────────────────────────────────────────────
-async function loadWards() {
-  try {
-    const wards = await getWardStats();
-    wards.forEach(w => { allWardStats[w.ward] = w; });
-    const container = document.getElementById('ward-list');
-    container.innerHTML = '';
-    wards.forEach(w => {
-      const btn = document.createElement('button');
-      btn.className = 'wd-btn';
-      btn.textContent = 'Wd ' + w.ward;
-      btn.dataset.ward = w.ward;
-      btn.title = `Ward ${w.ward} — ${w.flagged} flagged / ${w.total} total`;
-      btn.addEventListener('click', () => selectWard(w.ward, btn));
-      container.appendChild(btn);
-    });
-    const top10 = [...wards].sort((a,b) => b.flagged - a.flagged).slice(0, 10);
-    renderWardChart(top10);
-  } catch(e) { console.warn('Wards failed:', e); }
-}
-
-document.getElementById('ward-clear').addEventListener('click', () => {
-  activeWard = null;
-  document.querySelectorAll('#ward-list .wd-btn').forEach(b => b.classList.remove('active'));
-  updateFilter();
-  loadSummary();
-});
-
-async function selectWard(ward, btn) {
-  activeWard  = String(ward);
-  activeTract = null;
-  document.querySelectorAll('#ward-list .wd-btn').forEach(b => b.classList.remove('active'));
-  document.querySelectorAll('#tract-list .wd-btn').forEach(b => b.classList.remove('active'));
-  btn.classList.add('active');
-  updateFilter();
-  const w = allWardStats[ward];
-  if (w) updateSummaryCards(w.total, w.flagged, w.observed_vacant, `Ward ${ward}`);
-  await getWardGeo();
-  const b = wardBoundsIndex[String(ward)];
-  if (b && b.set && map) {
-    map.fitBounds([[b.minlng, b.minlat], [b.maxlng, b.maxlat]], {padding:50});
-  }
-}
-
-// ── Risk Level filter ─────────────────────────────────────────
-function buildRiskButtons() {
-  const container = document.getElementById('risk-list');
-  container.innerHTML = '';
-  const btn = document.createElement('button');
-  btn.className = 'wd-btn';
-  btn.dataset.tier = 'Top 1% (highest risk)';
-  btn.innerHTML = '<span style="display:inline-block;width:10px;height:10px;background:#7f0000;border-radius:2px;margin-right:6px;"></span>Top 1% (highest risk)';
-  container.appendChild(btn);
-}
-
-document.addEventListener('click', e => {
-  const btn = e.target.closest('[data-tier]');
-  if (!btn) return;
-  const tier = btn.dataset.tier;
-  if (activeRisk === tier) {
-    activeRisk = null;
-    document.querySelectorAll('[data-tier]').forEach(b => b.classList.remove('active'));
-  } else {
-    activeRisk = tier;
-    document.querySelectorAll('[data-tier]').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-  }
-  updateFilter();
-});
-
-document.getElementById('risk-clear').addEventListener('click', () => {
-  activeRisk = null;
-  document.querySelectorAll('[data-tier]').forEach(b => b.classList.remove('active'));
-  updateFilter();
-});
-
-// ── Census tract filter (lazy-loads flagged geojson) ──────────
-document.getElementById('tract-search').addEventListener('input', async function() {
-  const q = this.value.trim();
-  const container = document.getElementById('tract-list');
-  container.innerHTML = '';
-  if (!q) return;
-  await getFlaggedData();
-  Object.values(tractIndex)
-    .filter(t => t.tract.includes(q))
-    .sort((a,b) => b.flagged - a.flagged)
-    .slice(0, 15)
-    .forEach(t => {
-      const btn = document.createElement('button');
-      btn.className = 'wd-btn' + (activeTract === t.tract ? ' active' : '');
-      btn.textContent = t.tract;
-      btn.dataset.tract = t.tract;
-      btn.title = `Tract ${t.tract} — ${t.flagged} flagged`;
-      btn.addEventListener('click', () => selectTract(t.tract, btn));
-      container.appendChild(btn);
-    });
-});
-
-document.getElementById('tract-clear').addEventListener('click', () => {
-  activeTract = null;
-  document.getElementById('tract-search').value = '';
-  document.getElementById('tract-list').innerHTML = '';
-  updateFilter();
-});
-
-function selectTract(tract, btn) {
-  activeTract = String(tract);
-  activeWard  = null;
-  document.querySelectorAll('#ward-list .wd-btn').forEach(b => b.classList.remove('active'));
-  document.querySelectorAll('#tract-list .wd-btn').forEach(b => b.classList.remove('active'));
-  btn.classList.add('active');
-  updateFilter();
-  const t = tractIndex[String(tract)];
-  if (t && t.bounds && t.bounds.set && map) {
-    map.fitBounds([[t.bounds.minlng, t.bounds.minlat], [t.bounds.maxlng, t.bounds.maxlat]], {padding:50});
-  }
-}
-
-// ── MapLibre filter ───────────────────────────────────────────
-function viewFilterParts(view) {
-  // Filter clauses required by the active view (independent of user selection).
-  if (view === 'underreported') {
-    return [
-      ['==', ['get', 'ensemble_flag'], 1],
-      ['==', ['get', 'ovs'], 0]
-    ];
-  }
-  return [];
-}
-
-function updateFilter() {
-  if (!map || !map.getLayer('parcel-fill')) return;
-  const parts = [];
-  if (activeWard)  parts.push(['==', ['to-string', ['get', 'geographic_ward']], activeWard]);
-  if (activeTract) parts.push(['==', ['to-string', ['get', 'census_tract']], activeTract]);
-  if (activeRisk)  parts.push(['==', ['get', 'qtile_tier'], activeRisk]);
-  parts.push(...viewFilterParts(mapView));
-
-  let mapFilter = null;
-  if (parts.length === 1)      mapFilter = parts[0];
-  else if (parts.length > 1)   mapFilter = ['all', ...parts];
-
-  map.setFilter('parcel-fill', mapFilter);
-  map.setFilter('parcel-line', mapFilter);
-}
-
-// ── Heatmap helpers (lazy: only build when the view is first opened) ──
-let heatmapLoaded = false;
 function ringCentroid(ring) {
   let sx = 0, sy = 0, n = ring.length;
   for (let i = 0; i < n; i++) { sx += ring[i][0]; sy += ring[i][1]; }
@@ -1249,78 +755,6 @@ function featureCentroid(geom) {
   if (geom.type === 'Point')        return geom.coordinates;
   return null;
 }
-async function ensureHeatmapData() {
-  if (heatmapLoaded || !map || !map.getSource('flagged-points')) return;
-  const fc = await getFlaggedData();
-  const points = { type: 'FeatureCollection', features: [] };
-  fc.features.forEach(f => {
-    const c = featureCentroid(f.geometry);
-    if (!c) return;
-    points.features.push({
-      type: 'Feature',
-      geometry: { type: 'Point', coordinates: c },
-      properties: { weight: f.properties.ensemble_prob || 0.5 }
-    });
-  });
-  map.getSource('flagged-points').setData(points);
-  heatmapLoaded = true;
-}
-
-// ── Choropleth level selector ─────────────────────────────────
-let choroLevel = 'ward'; // 'none' | 'ward' | 'tract' | 'zip'
-
-function applyChoroState() {
-  if (!map) return;
-  // In heatmap mode the choropleth is always hidden; the select is disabled
-  // for clarity but the chosen level is preserved for when you switch back.
-  const isHeat = mapView === 'heatmap';
-  const row = document.querySelector('.select-row');
-  if (row) row.classList.toggle('disabled', isHeat);
-  const sel = document.getElementById('choro-level');
-  if (sel) sel.disabled = isHeat;
-  loadAreaChoro();
-  renderLegend(mapView);
-}
-document.getElementById('choro-level').addEventListener('change', e => {
-  choroLevel = e.target.value;
-  applyChoroState();
-});
-
-// ── View switching ────────────────────────────────────────────
-function applyMapView(view) {
-  if (!LEGENDS[view]) view = 'risk';
-  mapView = view;
-  document.querySelectorAll('.view-tab').forEach(b => {
-    b.classList.toggle('active', b.dataset.view === view);
-    b.setAttribute('aria-pressed', String(b.dataset.view === view));
-  });
-  renderLegend(view);
-
-  if (map && map.getLayer('parcel-fill')) {
-    const isHeat = view === 'heatmap';
-    map.setLayoutProperty('parcel-fill', 'visibility', isHeat ? 'none' : 'visible');
-    map.setLayoutProperty('parcel-line', 'visibility', isHeat ? 'none' : 'visible');
-    map.setLayoutProperty('flagged-heat','visibility', isHeat ? 'visible' : 'none');
-
-    if (!isHeat) {
-      const paint = getParcelPaint(view);
-      map.setPaintProperty('parcel-fill', 'fill-color', paint.color);
-      map.setPaintProperty('parcel-fill', 'fill-opacity',
-        ['interpolate', ['linear'], ['zoom'], 12, 0, 13, paint.opacity]);
-      map.setPaintProperty('parcel-line', 'line-color', paint.color);
-      updateFilter();
-    } else {
-      ensureHeatmapData();
-    }
-  }
-  applyChoroState();
-  updateMapModeBadge();
-}
-
-document.querySelectorAll('.view-tab').forEach(btn => {
-  btn.addEventListener('click', () => applyMapView(btn.dataset.view));
-});
-
 // ── Search (Option B: flagged parcels only) ───────────────────
 // #search-input is an ARIA combobox and #search-results its listbox. Focus
 // stays in the input: Up/Down move the active option (aria-activedescendant),
@@ -1345,9 +779,15 @@ function setSearchActive(index) {
   else if (bottom > searchList.scrollTop + searchList.clientHeight) searchList.scrollTop = bottom - searchList.clientHeight;
 }
 
-// Keep the dropdown inside the map so the active option is never clipped.
+// The search box is in the narrow left menu: the list floats over the map,
+// at least 340px wide, and stays inside the window.
 function fitSearchDropdown(el) {
-  const room = document.getElementById('map-container').getBoundingClientRect().bottom - el.getBoundingClientRect().top - 8;
+  const box = document.getElementById('search-box').getBoundingClientRect();
+  const width = Math.min(Math.max(box.width, 340), window.innerWidth - 16);
+  el.style.width = `${width}px`;
+  el.style.left = `${Math.max(8, Math.min(box.left, window.innerWidth - width - 8))}px`;
+  el.style.top = `${box.bottom + 4}px`;
+  const room = window.innerHeight - box.bottom - 12;
   el.style.maxHeight = `${Math.max(96, Math.min(420, room))}px`;
 }
 
@@ -1373,6 +813,8 @@ function announceSearch(text) {
 function selectSearchResult(pr) {
   closeSearchResults();
   searchInput.value = pr.parcel_number;
+  window.AppShell?.showMap(); // search works from every page
+  mapControls.prepareParcel();
   if (popup) popup.remove();
   if (!map) return;
   map.flyTo({ center: [pr.lng, pr.lat], zoom: 16 });
@@ -1432,6 +874,7 @@ async function doSearch() {
     searchList.innerHTML = '';
     if (!results.length) {
       searchEmpty.hidden = false;
+      fitSearchDropdown(searchEmpty);
       announceSearch(searchEmpty.textContent.trim());
       return;
     }
@@ -1457,41 +900,10 @@ document.addEventListener('click', e => {
   if (!e.target.closest('#search-box')) closeSearchResults();
 });
 
-// ── Map mode badge ────────────────────────────────────────────
-const VIEW_LABELS = {
-  risk:          { parcel: 'Parcel Risk Layer',     ward: 'Ward Mean Risk' },
-  observed:      { parcel: 'Predicted vs Observed', ward: 'Ward Observed Vacancy' },
-  underreported: { parcel: 'Underreported Parcels', ward: 'Ward Underreported Rate' },
-  heatmap:       { parcel: 'Flagged-Parcel Density', ward: 'Flagged-Parcel Density' }
-};
-function updateMapModeBadge() {
-  if (!map) return;
-  const z = map.getZoom();
-  const labels = VIEW_LABELS[mapView] || VIEW_LABELS.risk;
-  const lbl  = document.getElementById('map-mode-label');
-  const desc = document.getElementById('map-mode-desc');
-  const lbl2  = document.getElementById('map-mode-label2');
-  const desc2 = document.getElementById('map-mode-desc2');
-  if (z >= 13) {
-    lbl.textContent = labels.parcel;
-    desc.textContent = 'Showing individual parcels';
-    lbl2.textContent = labels.parcel;
-    desc2.textContent = 'Click parcel for details';
-  } else {
-    lbl.textContent = labels.ward;
-    desc.textContent = 'Zoom to 13+ for parcel layer';
-    lbl2.textContent = labels.ward;
-    desc2.textContent = 'Zoom ≥ 13 for parcel markers';
-  }
-}
-
-// ── Sidebar bootstraps immediately, independent of PMTiles ────
-renderLegend(mapView);
-loadSummary();
-loadWards();
-buildRiskButtons();
-getWardGeo();
-
+</script>
+<script src="map-controls.js"></script>
+<script>
+'use strict';
 // ── Map bootstraps on PMTiles header; failure is contained ────
 p.getHeader().then(() => {
   map = new maplibregl.Map({
@@ -1514,16 +926,17 @@ p.getHeader().then(() => {
       },
       layers: [{
         id: 'basemap', type: 'raster', source: 'basemap',
-        paint: { 'raster-saturation': -1, 'raster-contrast': -0.2 }
+        paint: { 'raster-saturation': -1, 'raster-contrast': -0.2,
+          'raster-brightness-min': ['interpolate',['linear'],['zoom'],10,.45,13,0] }
       }]
     },
     center: [-75.145, 39.995],
-    zoom: 12,
-    minZoom: 10,
+    zoom: 10.5,
+    minZoom: 8,
     maxZoom: 18
   });
 
-  map.addControl(new maplibregl.NavigationControl(), 'bottom-left');
+  map.addControl(new maplibregl.NavigationControl(), 'top-right');
 
   map.on('load', () => {
     map.addSource('area-choro', {
@@ -1533,24 +946,24 @@ p.getHeader().then(() => {
     map.addLayer({
       id: 'area-choro-fill', type: 'fill', source: 'area-choro',
       paint: {
-        'fill-color': ['get', 'color'],
-        'fill-opacity': ['interpolate', ['linear'], ['zoom'], 11, 0.5, 14, 0]
+        'fill-color': ['get', 'risk'],
+        'fill-opacity': ['interpolate', ['linear'], ['zoom'], 11, 0.74, 13, 0.56]
       }
     });
     map.addLayer({
       id: 'area-choro-line', type: 'line', source: 'area-choro',
       paint: {
         'line-color': '#ffffff', 'line-width': 0.8,
-        'line-opacity': ['interpolate', ['linear'], ['zoom'], 11, 0.7, 14, 0]
+        'line-opacity': ['interpolate', ['linear'], ['zoom'], 11, 0.95, 13, 0.8]
       }
     });
     map.addLayer({
       id: 'parcel-fill', type: 'fill',
       source: 'parcels', 'source-layer': 'parcels',
-      minzoom: 12,
+      minzoom: 13,
       paint: {
         'fill-color': probColor,
-        'fill-opacity': ['interpolate', ['linear'], ['zoom'], 12, 0, 13, probOpacity]
+        'fill-opacity': probOpacity
       }
     });
     map.addLayer({
@@ -1560,7 +973,7 @@ p.getHeader().then(() => {
       paint: { 'line-color': probColor, 'line-width': 0.5, 'line-opacity': 0.5 }
     });
 
-    // Heatmap source + layer (data attached lazily on first switch into the heatmap view).
+    // Load flagged points on first use of density or parcel review.
     map.addSource('flagged-points', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
     map.addLayer({
       id: 'flagged-heat', type: 'heatmap', source: 'flagged-points',
@@ -1582,10 +995,7 @@ p.getHeader().then(() => {
       }
     });
 
-    applyChoroState();
-    updateMapModeBadge();
-    map.on('zoom', updateMapModeBadge);
-
+    mapControls.attach();
     map.on('click', 'parcel-fill', e => {
       const props = e.features[0].properties;
       showParcelPopup(props, e.lngLat);
@@ -1593,8 +1003,6 @@ p.getHeader().then(() => {
     map.on('mouseenter', 'parcel-fill', () => { map.getCanvas().style.cursor = 'pointer'; });
     map.on('mouseleave', 'parcel-fill', () => { map.getCanvas().style.cursor = ''; });
 
-    // Re-apply any filter the user set before the map finished loading
-    updateFilter();
   });
 }).catch(err => {
   console.error('PMTiles failed to load:', err);
@@ -1608,44 +1016,13 @@ p.getHeader().then(() => {
   }
 });
 
-// ── Ward chart ────────────────────────────────────────────────
-function renderWardChart(top10) {
-  const ctx = document.getElementById('tier-chart').getContext('2d');
-  if (wardChart) wardChart.destroy();
-  wardChart = new Chart(ctx, {
-    type: 'bar',
-    data: {
-      labels: top10.map(w => 'Wd ' + w.ward),
-      datasets: [{
-        data: top10.map(w => w.flagged),
-        backgroundColor: top10.map(w => {
-          const r = w.total > 0 ? w.flagged/w.total : 0;
-          return r >= 0.04 ? '#7f0000' : r >= 0.02 ? '#cc3000' : r >= 0.01 ? '#f3c613' : '#96c9ff';
-        }),
-        borderRadius: 2
-      }]
-    },
-    options: {
-      responsive: true,
-      plugins: {
-        legend: { display: false },
-        tooltip: { callbacks: { label: ctx => `${ctx.parsed.y} flagged` } }
-      },
-      scales: {
-        x: { ticks: { font: { size: 9, family: 'Open Sans' } }, grid: { display: false } },
-        y: { ticks: { font: { size: 9, family: 'Open Sans' } } }
-      }
-    }
-  });
-}
-
 // ── About modal ───────────────────────────────────────────────
 // Opening moves focus into the dialog and makes the page behind it inert;
 // Tab wraps inside the dialog; Escape (global handler above), the close
 // buttons all close it and return focus to the About button.
 const aboutModal = document.getElementById('aboutModal');
 const aboutBtn = document.getElementById('about-btn');
-const aboutBackground = [document.getElementById('header'), appEl];
+const aboutBackground = [document.getElementById('nav'), document.getElementById('shell')];
 
 function isAboutOpen() { return aboutModal.classList.contains('open'); }
 
@@ -1659,7 +1036,9 @@ function closeAbout() {
   if (!isAboutOpen()) return;
   aboutModal.classList.remove('open');
   aboutBackground.forEach(el => { el.inert = false; });
-  aboutBtn.focus();
+  // On phones the Help item sits in the closed menu drawer: go back to the menu button.
+  const inClosedDrawer = window.matchMedia('(max-width: 899px)').matches && !document.getElementById('nav').classList.contains('open');
+  (inClosedDrawer ? document.getElementById('nav-open') : aboutBtn).focus();
 }
 
 aboutBtn.addEventListener('click', openAbout);
@@ -1675,5 +1054,9 @@ aboutModal.addEventListener('keydown', event => {
   else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
 });
 </script>
+
+<!-- Ward briefs and field lists are printed from here -->
+<div id="print-area"></div>
+<script src="app-shell.js"></script>
 </body>
 </html>
