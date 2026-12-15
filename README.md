@@ -1,5 +1,7 @@
 # Philadelphia Vacant Property Indicator
 
+*MUSA Smart Cities Practicum, May 2026. Xiaoqing Chen, Jason Fan, Zhe Fang, Lingxuan Gao.*
+
 **Which residential properties should a field team review first?** This interactive map helps Philadelphia analysts compare neighborhoods, examine individual parcels and prepare a ward brief. It brings a machine learning model and city records into the same review workflow.
 
 [**Open the risk map**](https://geolexxx.github.io/Philly_vacant_property_indicator/dashboard.html#/map) · [Project overview](https://geolexxx.github.io/Philly_vacant_property_indicator/) · [Methodology](https://geolexxx.github.io/Philly_vacant_property_indicator/PhillyStat360%20v2.html) · [Technical report](docs/TECHNICAL_REPORT.md) · [Run locally](#run-locally)
