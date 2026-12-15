@@ -1,94 +1,75 @@
-# Deploying to GitHub Pages
+# Run and publish the Philadelphia vacancy dashboard
 
-This site is fully static and ships with a graceful fallback for the parts of the
-dashboard that normally hit a local Flask backend (`tileserver.py`). Everything
-under this folder can be pushed to a GitHub repo and served via Pages without
-any server-side runtime.
+[Project README](../README.md) · [Technical report](TECHNICAL_REPORT.md) · [Public map](https://geolexxx.github.io/Philly_vacant_property_indicator/dashboard.html#/map)
 
-## TL;DR
+The site on `main` is static. The browser reads precomputed files directly from the published `docs/` directory. You can serve it without setting up Python, Flask, a tile server or a database.
 
-```bash
-# 1. one-time, in this folder
-git init -b main
-git add .gitignore .nojekyll
-git add .                              # picks up everything else
-git commit -m "Initial commit"
-git remote add origin git@github.com:<you>/<repo>.git
-git push -u origin main
+## Preview a checkout
 
-# 2. on github.com:
-#    Settings -> Pages -> Source: "Deploy from a branch"
-#                       Branch:   main / (root)
+From the repository root, use Node.js and npm to run a server that supports HTTP byte ranges.
+
+```sh
+npx --yes http-server@14.1.1 docs -a 127.0.0.1 -p 8080 -c-1
 ```
 
-The site will be live at `https://<you>.github.io/<repo>/`.
+Open the [landing page](http://127.0.0.1:8080/), [risk map](http://127.0.0.1:8080/dashboard.html#/map) or [Ward 40](http://127.0.0.1:8080/dashboard.html#/map?ward=40). The app needs HTTP or HTTPS to load data. Keep an internet connection available for external JavaScript, styles and OpenStreetMap tiles.
 
-## What was set up for GitHub Pages
+## Publish with GitHub Pages
 
-- `.nojekyll` — disables Jekyll so files starting with `_` are served verbatim.
-- `.gitignore` — keeps editor metadata, Python venvs, the 405 MB raw GeoJSON,
-  and `martin.zip` out of the repo. The two `.pmtiles` tilesets stay in the
-  repo as ordinary files: GitHub Pages does **not** serve Git LFS objects
-  through the Pages CDN, so anything the browser needs to fetch must be
-  committed directly. The largest committed file (`vacancy_predictions.pmtiles`,
-  ~46 MB) sits comfortably under GitHub's 100 MB per-file hard limit.
+1. Keep the HTML, scripts, styles, fonts, data and supporting materials together under `docs/`. Retain the existing filenames and capitalization.
+2. In repository **Settings → Pages**, select **Deploy from a branch**, choose `main` and `/docs`, then save. The site starts at [index.html](index.html), which redirects to the project overview.
+3. After the Pages deployment completes, test the project URL and its `dashboard.html#/map` route. Hash routes share one HTML entry point.
 
-## How the static dashboard works
+A different static host can serve the same directory. Keep the files on the same origin where possible. If you move the archive, update the archive URL in [dashboard.html](dashboard.html) and allow cross-origin range requests from the site.
 
-`dashboard.html` is fully static. It does not call `tileserver.py` or any
-backend — every panel is derived client-side from files committed alongside
-the HTML.
+## Verify the release
 
-| Feature | Source |
-|---|---|
-| Map basemap | OpenStreetMap standard raster tiles (no API key) |
-| Parcel layer + popups | `vacancy_predictions.pmtiles` (same-origin range requests) |
-| SHAP risk drivers | `dashboard_shap.json` |
-| Ward choropleth | `ward_stats.json` + `ward_boundaries.geojson` |
-| Sidebar summary cards | Aggregated from `ward_stats.json` (citywide totals) |
-| Ward filter list + fly-to | `ward_stats.json` for stats, bounds computed from `ward_boundaries.geojson` |
-| Census tract filter | Derived from `vacancy_predictions_flagged.geojson` (lazy-loaded on first tract search) |
-| Parcel search | Filters `vacancy_predictions_flagged.geojson` by parcel number / address (flagged subset only, ~3.9 MB, lazy-loaded) |
+Run this check in a second terminal while the preview server is active. Replace the base URL to check another host.
 
-Search is intentionally limited to the flagged subset. The full ~440K-parcel
-index would be too heavy to ship as static JSON; flagged parcels are what a
-user of this tool would realistically search for.
+```sh
+base=http://127.0.0.1:8080
+curl -sS -D - -o /dev/null -H 'Range: bytes=0-126' "$base/vacancy_predictions.pmtiles"
+```
 
-The basemap uses `https://tile.openstreetmap.org/{z}/{x}/{y}.png`, with muted
-colors beneath the data overlays and visible OpenStreetMap attribution. Labels
-are included in the basemap. The former CARTO base and label tiles required an
-API key and displayed a watermark without one. To change providers, update
-`BASEMAP_TILES_URL` and the source attribution in `dashboard.html`.
-Follow the [OpenStreetMap tile usage policy](https://operations.osmfoundation.org/policies/tiles/):
-keep browser caching and the HTTP Referer enabled, and do not add bulk downloads
-or offline prefetching. Serve the dashboard over HTTP(S), rather than opening it
-as a local `file://` page.
+Expect `206 Partial Content` and `Content-Range: bytes 0-126/46368088` for the current archive. A `200` response with the full archive means the server ignored the range request. A tiny text response may indicate a Git LFS pointer or an HTML fallback. The tracked archives in this repository are binary files.
 
-The sidebar is decoupled from PMTiles: if `vacancy_predictions.pmtiles` fails
-to load, the map area shows an inline error but the metrics, ward list, and
-chart still render.
+| Check | Expected result for the current snapshot |
+| --- | --- |
+| Open the risk map | Philadelphia shows 436,265 scored parcels and 4,518 flags. |
+| Select Ward 40 and show flagged parcels | The ward has 275 flags. Selecting **No recorded city signal** leaves 71 on the map. |
+| Return to the area map and zoom to level 13 or closer in a residential block | Parcel polygons appear. Check the archive request if area shading works but parcels are absent. |
+| Open **Areas** and switch geography | Ward, census tract and ZIP tables show their respective summaries. |
+| Select Ward 40 in **Reports and exports** | The print preview identifies the ward. CSV downloads contain column headers and data rows. |
 
-## Hosting the large files
+## Files used by the site
 
-The two PMTiles tilesets are the heavy pieces:
+| Function | Files under `docs/` |
+| --- | --- |
+| Entry points | `index.html`, `Vacancy Risk Landing Page.html`, `PhillyStat360 v2.html`, `dashboard.html` |
+| Navigation, panel and styling | `app-shell.js`, `app-shell.css`, `map-controls.js`, `map-controls.css`, `colors_and_type.css`, `assets/`, `fonts/` |
+| Parcel polygons | `vacancy_predictions.pmtiles`, layer `parcels` |
+| Area shading and summaries | Matching `*_boundaries.geojson` and `*_stats.json` files for `ward`, `tract` and `zip` |
+| Flagged points, search and exports | `vacancy_predictions_flagged.geojson` |
+| Methodology and documentation | `code/`, `graphs/`, `readme/` and the Markdown files |
+| Optional imagery | `streetview-config.js` |
 
-- `vacancy_predictions.pmtiles` (~46 MB) — full citywide.
-- `vacancy_flagged.pmtiles` (~2.2 MB) — top 1 % flagged subset.
+The tiling workflow also produces `vacancy_flagged.pmtiles`. The dashboard uses the flagged GeoJSON for interactive review. Keep visible OpenStreetMap attribution and follow the [tile usage policy](https://operations.osmfoundation.org/policies/tiles/).
 
-Both are tracked via Git LFS by default. If you'd rather host them on S3,
-Cloudflare R2, or any static bucket, set the `PMTILES_URL` constant at the top
-of the `<script>` block in `dashboard.html` to the absolute URL — the
-PMTiles JS reader streams ranges over HTTP.
+## Refresh the data
 
-## Files to keep
+1. Follow the [research workflow](../README.md#reproduce-the-research). The [export notebook](../code/python/05_output_analysis.ipynb) joins predictions to `PWD_PARCELS.geojson`. The [tiling notebook](../code/python/06_tiling.ipynb) runs Tippecanoe.
+2. Copy the newly built PMTiles archives and `vacancy_predictions_flagged.geojson` from the same run into `docs/`. Keep the large intermediate parcel GeoJSON and raw extracts out of the published folder.
+3. Rebuild the three statistics files from the repository root in a Python environment with the required packages.
 
-The site at minimum needs:
+```sh
+python3 -m pip install pmtiles mapbox-vector-tile
+python3 docs/build_area_stats.py
+```
 
-- `dashboard.html`, `Vacancy Risk Landing Page.html`, `PhillyStat360 v2.html`
-- `assets/`, `fonts/`, `colors_and_type.css`
-- `ward_stats.json`, `ward_boundaries.geojson`, `dashboard_shap.json`
-- `vacancy_predictions.pmtiles`, `vacancy_flagged.pmtiles`
+[build_area_stats.py](build_area_stats.py) reads the highest zoom level, deduplicates by parcel number and groups records by geography. It writes the three summary files and fetches missing tract and ZIP boundaries. Keep ward boundaries available separately. Check boundary identifiers, compare the flagged export with the ward totals, and update snapshot counts and screenshots when they change.
 
-`tileserver.py`, `load_db.py`, the raw `*.geojson` exports, and `martin.zip`
-are only needed if you're regenerating the data locally — they can be dropped
-from a deployment if repo size matters.
+## Optional Street View
+
+Set `googleMapsEmbedApiKey` in `streetview-config.js` only if you use embedded imagery. Browser keys are visible to visitors. Restrict the key to the Maps Embed API and the intended HTTP referrers. A local preview and the hosted site have different origins.
+
+Without a configured key, the panel offers an external Google Maps link. If a configured key shows an authorization error, check the allowed referrers. Confirm the location and image date before using any imagery in a review.
